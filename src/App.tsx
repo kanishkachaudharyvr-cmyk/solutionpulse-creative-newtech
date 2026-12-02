@@ -297,11 +297,17 @@ export function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <GlobalHeader
         persona={persona}
-        onPersonaChange={setPersona}
+        onPersonaChange={(role) => {
+          setPersona(role);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         segmentFilter={segmentFilter}
         onSegmentChange={setSegmentFilter}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={(tab) => {
+          setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         kpis={kpis}
         policy={policy}
         onResetDemo={handleResetDemo}
@@ -309,7 +315,7 @@ export function App() {
 
       {/* Toast notification */}
       {toastMessage && (
-        <div className="fixed bottom-4 right-4 z-50 max-w-md rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-xs font-medium text-amber-200 shadow-lg">
+        <div className="fixed bottom-4 left-4 z-50 max-w-md rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-xs font-medium text-amber-200 shadow-lg sm:left-auto sm:right-4">
           {toastMessage}
         </div>
       )}

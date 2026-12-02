@@ -306,7 +306,7 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
             </span>
           </div>
 
-          <div className="mt-3 max-h-[340px] overflow-y-auto pr-1">
+          <div className="mt-3 max-h-[340px] overflow-x-auto overflow-y-auto pr-1">
             <table className="w-full text-left text-xs">
               <thead className="sticky top-0 bg-white text-[11px] font-semibold text-slate-500">
                 <tr className="border-b border-slate-200">

@@ -56,7 +56,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   onResetDemo,
 }) => {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <header className="z-30 border-b border-slate-200 bg-white/95 backdrop-blur md:sticky md:top-0">
       <div className="mx-auto max-w-[1440px] px-4 py-3 sm:px-6">
         {/* Top Row: Brand, Nav Tabs, Persona & Segment Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3">
