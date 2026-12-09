@@ -1,14 +1,10 @@
 import React from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
-  CheckCircle2,
-  FlaskConical,
+  ArrowUpRight,
   Layers,
   PlayCircle,
-  ShieldAlert,
-  TrendingUp,
-  Users,
+  Sparkles,
 } from 'lucide-react';
 import {
   Account,
@@ -78,7 +74,6 @@ export const ExecutiveCommandCenter: React.FC<ExecutiveCommandCenterProps> = ({
     (o) => o.status === 'WON' && !o.invoiceRef,
   ).length;
 
-  // Average blueprint completeness across accounts where footprint exists
   let bpTotalPct = 0;
   let bpSampleCount = 0;
   for (const acc of accounts) {
@@ -107,121 +102,159 @@ export const ExecutiveCommandCenter: React.FC<ExecutiveCommandCenterProps> = ({
   const leadReps = reps.filter((r) => !r.isSpecialist);
   const pilotEval = evaluatePilotDecision(DEFAULT_SIMULATED_PILOT_METRICS);
 
+  const topActionable =
+    actionable.find((o) => o.accountId === 'ACC-001') ?? actionable[0];
+  const topAccount = accounts.find((a) => a.id === topActionable?.accountId);
+
+  const repColors = ['#61DAFB', '#06B6D4', '#ccf381', '#FF6B35'];
+
+  // Build 35 deterministic Bento heatmap squares representing governance & account cells
+  const heatmapCells = Array.from({ length: 35 }, (_, idx) => {
+    const opp = opportunities[idx % Math.max(1, opportunities.length)];
+    if (!opp) return 1;
+    if (opp.status === 'BLOCKED_GUARDRAIL') return 4;
+    if (opp.status === 'QUOTED' || opp.status === 'WON') return 3;
+    if (opp.score >= 75) return 5;
+    return 2;
+  });
+
   return (
-    <div className="flex flex-col gap-5">
-      {/* Executive Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-900 p-5 text-white shadow-sm">
-        <div>
-          <div className="text-[11px] font-bold tracking-wider text-amber-300 uppercase">
-            Executive Command Center · SolutionPulse Governance Overview
+    <div className="flex flex-col gap-6">
+      {/* Main 7-Card Bento Grid modelled directly on project(2).zip Modern Dark Bento layout */}
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {/* BENTO CARD 1 (Col-span-2 Hero Dark Fluid Card with bottom frosted glass footer) */}
+        <div className="relative flex min-h-[360px] flex-col justify-between overflow-hidden rounded-[32px] border border-[#262626] bg-black p-6 transition-all hover:-translate-y-0.5 hover:border-[#404040] sm:p-8 md:col-span-2">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-45"
+            style={{
+              background:
+                'radial-gradient(circle at 80% 20%, rgba(121, 40, 202, 0.45), transparent 52%), radial-gradient(circle at 20% 80%, rgba(204, 243, 129, 0.25), transparent 50%)',
+            }}
+          />
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <span className="rounded-full border border-[#ccf381]/30 bg-[#ccf381]/10 px-3 py-1 text-xs font-semibold text-[#ccf381]">
+              Executive Command Center · {accounts.length} Synthetic Accounts
+            </span>
+            <button
+              type="button"
+              onClick={() => onGoToSalesperson()}
+              className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white transition hover:bg-white hover:text-black"
+            >
+              Cockpit
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
           </div>
-          <h2 className="mt-1 text-xl font-bold">
-            Pipeline Forecast vs. Quoted vs. Invoice-Realized Revenue
-          </h2>
-          <p className="mt-1 text-xs text-slate-300">
-            Strictly separates modeled pipeline, draft quotes, and invoice-settled realized revenue
-            across {accounts.length} synthetic accounts.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={onStartJuryDemo}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
-          >
-            <PlayCircle className="h-4 w-4" />
-            Guided Jury Demo
-          </button>
-          <button
-            type="button"
-            onClick={() => onGoToSalesperson()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-700"
-          >
-            Open Salesperson Cockpit
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
 
-      {/* Top Financial & Operational Metrics */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div className="text-[11px] font-semibold text-slate-500">
-            Forecast One-Time Pipeline
-          </div>
-          <div className="mt-1 font-mono text-2xl font-extrabold text-slate-900">
-            {formatInrCompact(forecastOneTime)}
-          </div>
-          <div className="mt-1 text-[11px] text-slate-500">
-            Across {actionable.length} eligible opportunities
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-2xs">
-          <div className="text-[11px] font-semibold text-emerald-700">
-            Forecast Recurring ARR / AMC
-          </div>
-          <div className="mt-1 font-mono text-2xl font-extrabold text-emerald-900">
-            {formatInrCompact(forecastArr)}
-          </div>
-          <div className="mt-1 text-[11px] text-emerald-700">
-            Annualized annuity &amp; managed care stream
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-4 shadow-2xs">
-          <div className="text-[11px] font-semibold text-indigo-700">
-            Quoted Pipeline Value
-          </div>
-          <div className="mt-1 font-mono text-2xl font-extrabold text-indigo-950">
-            {formatInrCompact(quotedTotal)}
-          </div>
-          <div className="mt-1 text-[11px] text-indigo-700">
-            Draft BOM quotes approved by reps
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div className="text-[11px] font-semibold text-slate-500">
-            Invoice-Realized Revenue
-          </div>
-          <div className="mt-1 font-mono text-2xl font-extrabold text-slate-900">
-            {formatInrCompact(realizedTotal)}
-          </div>
-          <div className="mt-1 text-[11px] text-slate-500">
-            {wonPendingInvoice > 0
-              ? `${wonPendingInvoice} WON deal awaiting invoice settlement`
-              : '0 unbilled WON deals · strictly invoice-backed'}
-          </div>
-        </div>
-      </div>
-
-      {/* Middle Row: Solution Completeness, Rep Productivity, Governance Exceptions, Pilot Status */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs lg:col-span-4">
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase">
-              <Layers className="h-4 w-4 text-indigo-600" />
-              Solution Completeness &amp; Productivity
-            </h3>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
-            <div className="rounded-lg bg-slate-50 p-3">
-              <div className="text-[11px] text-slate-500">Avg Active Blueprint</div>
-              <div className="mt-1 font-mono text-xl font-bold text-slate-900">
-                {formatPct(avgCompletenessPct, 0)}
-              </div>
+          <div className="relative z-10 mt-6">
+            <div className="mb-1 text-base font-medium text-[#ccf381] sm:text-lg">
+              Modeled Active Opportunity Pool
             </div>
-            <div className="rounded-lg bg-slate-50 p-3">
-              <div className="text-[11px] text-slate-500">Queue Cap Compliance</div>
-              <div className="mt-1 font-mono text-xl font-bold text-indigo-700">
-                Max {policy.maxQueueItemsPerRep}/Rep
+            <div className="font-display text-5xl leading-[0.9] font-bold tracking-tighter text-white sm:text-6xl lg:text-[72px]">
+              {formatInrCompact(forecastOneTime + forecastArr)}
+            </div>
+            <div className="mt-5 rounded-2xl border-t border-white/20 bg-white/10 p-4 backdrop-blur-md sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs font-medium text-white/90 sm:text-sm">
+                  {actionable.length} eligible opportunities · Quoted pipeline{' '}
+                  <strong className="font-mono text-[#ccf381]">
+                    {formatInrCompact(quotedTotal)}
+                  </strong>{' '}
+                  · Strictly separated from realized ERP revenue.
+                </p>
+                <button
+                  type="button"
+                  onClick={onStartJuryDemo}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#ccf381] px-4 py-2 text-xs font-bold text-black transition hover:scale-105"
+                >
+                  <PlayCircle className="h-3.5 w-3.5" />
+                  Guided Jury Demo
+                </button>
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="mt-3 flex flex-col gap-1.5 text-xs">
-            {leadReps.map((rep) => {
+        {/* BENTO CARD 2 (Gradient Metric Card — Magenta-Purple ARR + Lime Growth Badge) */}
+        <div className="flex min-h-[360px] flex-col justify-between rounded-[32px] border border-[#262626] bg-gradient-to-b from-[#1a1a1a] to-[#121212] p-6 transition-all hover:-translate-y-0.5 hover:border-[#404040] sm:p-8">
+          <div>
+            <div className="mb-2 text-xs font-semibold tracking-wider text-[#a1a1aa] uppercase sm:text-sm">
+              Forecast Recurring ARR
+            </div>
+            <div className="font-display bg-gradient-to-br from-[#7928ca] to-[#ff0080] bg-clip-text text-4xl leading-none font-bold text-transparent sm:text-5xl">
+              {formatInrCompact(forecastArr)}
+            </div>
+            <p className="mt-2 text-xs text-[#a1a1aa]">
+              Annualized AMC &amp; managed annuity potential across blueprints
+            </p>
+          </div>
+
+          <div className="mt-8">
+            <div className="mb-1.5 text-xs font-semibold tracking-wider text-[#a1a1aa] uppercase">
+              Invoice-Realized Revenue
+            </div>
+            <div className="font-display mb-3 text-3xl leading-none font-bold text-white sm:text-4xl">
+              {formatInrCompact(realizedTotal)}
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#ccf381]/10 px-3 py-1 text-xs font-semibold text-[#ccf381]">
+              {wonPendingInvoice > 0
+                ? `${wonPendingInvoice} WON awaiting invoice`
+                : '0 unbilled WON · invoice-gated'}
+            </div>
+          </div>
+        </div>
+
+        {/* BENTO CARD 3 (Signature Inverted Pure White Contrast Card — Priority Account Focus) */}
+        <div className="flex min-h-[340px] flex-col justify-between rounded-[32px] border border-[#262626] bg-white p-6 text-black transition-all hover:-translate-y-0.5 sm:min-h-[360px] sm:p-8">
+          <div className="flex items-start justify-between">
+            <span className="rounded-full bg-black px-4 py-2 text-xs font-bold text-white">
+              Top Opportunity
+            </span>
+            <button
+              type="button"
+              onClick={() => onGoToSalesperson(topActionable?.id)}
+              className="text-xs font-bold text-black/70 underline hover:text-black"
+            >
+              Inspect →
+            </button>
+          </div>
+
+          <div className="my-4 flex flex-1 flex-col items-center justify-center text-center">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-black text-white sm:h-20 sm:w-20">
+              <Layers className="h-8 w-8 text-[#ccf381]" />
+            </div>
+            <div className="mb-1 text-xs font-bold tracking-wider uppercase opacity-60">
+              Score {topActionable?.score ?? 0}/100 · {topAccount?.segment}
+            </div>
+            <div className="font-display text-2xl leading-tight font-bold tracking-tight text-black sm:text-3xl">
+              {topAccount?.name ?? 'Apex Infra Systems'}
+            </div>
+          </div>
+
+          <div className="border-t border-black/10 pt-4 text-xs leading-relaxed font-medium text-black/80">
+            Slot <strong className="font-mono">{topActionable?.recommendedSku}</strong> · Avg
+            blueprint fill <strong>{formatPct(avgCompletenessPct, 0)}</strong> across installed
+            base.
+          </div>
+        </div>
+
+        {/* BENTO CARD 4 (Col-span-2 Progress Bars Card mirroring Top Tech Stack) */}
+        <div className="rounded-[32px] border border-[#262626] bg-gradient-to-br from-[#1a1a1a] to-[#121212] p-6 transition-all hover:-translate-y-0.5 hover:border-[#404040] sm:p-8 md:col-span-2">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
+                Rep Capacity &amp; Blueprint Load
+              </h3>
+              <p className="text-xs text-[#a1a1aa]">
+                5-item attention budget · Overflow safely held in Deferred Backlog
+              </p>
+            </div>
+            <span className="rounded-full border border-[#262626] bg-[#0a0a0a] px-3 py-1 font-mono text-xs text-[#ccf381]">
+              Cap {policy.maxQueueItemsPerRep}/Rep · {deferredCount} Deferred
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {leadReps.map((rep, idx) => {
               const active = opportunities.filter(
                 (o) =>
                   o.leadOwnerId === rep.id &&
@@ -234,122 +267,157 @@ export const ExecutiveCommandCenter: React.FC<ExecutiveCommandCenterProps> = ({
               const deferred = opportunities.filter(
                 (o) => o.leadOwnerId === rep.id && o.status === 'DEFERRED_CAPACITY',
               ).length;
+              const fillPct = Math.min(
+                100,
+                Math.round((active / Math.max(1, policy.maxQueueItemsPerRep)) * 100),
+              );
+              const color = repColors[idx % repColors.length];
               return (
-                <div
-                  key={rep.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-100 px-3 py-2"
-                >
-                  <span className="font-semibold text-slate-800">{rep.name}</span>
-                  <span className="font-mono text-[11px] text-slate-600">
-                    Active {active}/{policy.maxQueueItemsPerRep} · Deferred {deferred}
-                  </span>
+                <div key={rep.id} className="flex items-center gap-4">
+                  <div
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold"
+                    style={{ backgroundColor: `${color}22`, color }}
+                  >
+                    {rep.name
+                      .split(' ')
+                      .map((p) => p[0])
+                      .join('')}
+                  </div>
+                  <div className="flex-1">
+                    <div className="mb-1 flex items-center justify-between text-xs">
+                      <span className="font-semibold text-white">
+                        {rep.name}{' '}
+                        <span className="text-[11px] font-normal text-[#a1a1aa]">
+                          ({rep.region})
+                        </span>
+                      </span>
+                      <span className="font-mono text-xs font-semibold text-white">
+                        Active {active}/{policy.maxQueueItemsPerRep} · Deferred {deferred}
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-[#262626]">
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{ width: `${fillPct}%`, backgroundColor: color }}
+                      />
+                    </div>
+                  </div>
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* Governance Exceptions */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs lg:col-span-4">
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase">
-              <ShieldAlert className="h-4 w-4 text-amber-600" />
-              Governance &amp; Safety Filters
-            </h3>
-            <button
-              type="button"
-              onClick={onGoToRejectionLab}
-              className="text-xs font-semibold text-indigo-600 hover:underline"
-            >
-              Open Rejection Lab →
-            </button>
-          </div>
-
-          <div className="mt-3 flex flex-col gap-2 text-xs">
-            <div className="flex items-center justify-between rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2">
-              <span className="font-semibold text-rose-900">
-                Guardrail Blocked (Margin / Quality / Objection)
-              </span>
-              <span className="font-mono font-bold text-rose-700">{blockedCount}</span>
+        {/* BENTO CARD 5 (Signature Vibrant Orange Gradient Card — Governance Policies & Split) */}
+        <div className="relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[32px] border border-[#262626] bg-gradient-to-br from-[#FF6B35] to-[#F7931E] p-6 text-black transition-all hover:-translate-y-0.5 sm:min-h-[360px] sm:p-8">
+          <div className="relative z-10">
+            <div className="mb-1 text-xs font-bold tracking-wider text-black/80 uppercase">
+              Proposed Policy Guardrail
             </div>
-            <div className="flex items-center justify-between rounded-lg border border-violet-200 bg-violet-50/70 px-3 py-2">
-              <span className="font-semibold text-violet-900">
-                Insufficient Cohort Abstentions
-              </span>
-              <span className="font-mono font-bold text-violet-700">
-                {insufficientCount}
-              </span>
+            <div className="font-display text-3xl leading-tight font-bold text-black sm:text-4xl">
+              {policy.marginFloorPct}% Floor
             </div>
-            <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-              <span className="font-semibold text-slate-800">
-                Canonical Duplicates Suppressed
-              </span>
-              <span className="font-mono font-bold text-slate-900">
-                {suppressedDuplicates.length}
-              </span>
-            </div>
-            <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2">
-              <span className="font-semibold text-amber-900">
-                Deferred in Rep Capacity Backlog
-              </span>
-              <span className="font-mono font-bold text-amber-800">
-                {deferredCount}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Pilot & Quick Actions */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs lg:col-span-4">
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-1.5 text-xs font-bold text-slate-800 uppercase">
-              <TrendingUp className="h-4 w-4 text-emerald-600" />
-              6-Month Pilot Gate Status (Simulated)
-            </h3>
-            <button
-              type="button"
-              onClick={onGoToPilot}
-              className="text-xs font-semibold text-indigo-600 hover:underline"
-            >
-              Configure Pilot →
-            </button>
-          </div>
-
-          <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-emerald-900">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              Simulated Gate Output: {pilotEval.decision}
-            </div>
-            <p className="mt-1 text-[11px] text-emerald-800">
-              Illustrative benchmark only (+16.4% cross-sell, +11.2pp attach, 84% adoption,
-              96% SLA). Subject to live pilot execution.
+            <p className="mt-2 text-xs font-semibold text-black/80">
+              {policy.leadSplitPct}/{policy.collaboratorSplitPct} Lead/Specialist credit split ·{' '}
+              {policy.slaHoursLimit}h SLA escalation window
             </p>
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="relative z-10">
+            <div className="mb-3 text-xs font-bold text-black uppercase">
+              Active Governance Spectrum
+            </div>
+            <div className="mb-4 flex items-center gap-2">
+              <div className="h-10 w-10 rounded-full border-2 border-black bg-black" title="Margin Floor" />
+              <div className="h-10 w-10 rounded-full border-2 border-black bg-[#7928ca]" title="Bayesian Smoothing" />
+              <div className="h-10 w-10 rounded-full border-2 border-black bg-[#ccf381]" title="Approved Queue" />
+            </div>
             <button
               type="button"
               onClick={onGoToSalesHead}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-black px-4 py-2.5 text-xs font-bold text-white transition hover:bg-black/85"
             >
-              <Users className="h-3.5 w-3.5" />
-              Sales Head Console
+              Configure in Sales Head Console
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
+          </div>
+        </div>
+
+        {/* BENTO CARD 6 (Signature Dark Heatmap Matrix Card — Guardrails & Exceptions) */}
+        <div className="flex flex-col justify-between rounded-[32px] border border-[#262626] bg-gradient-to-br from-[#1a1a1a] to-[#0a0a0a] p-6 transition-all hover:-translate-y-0.5 hover:border-[#404040] sm:p-8">
+          <div>
+            <div className="mb-2 text-xs font-semibold tracking-wider text-[#a1a1aa] uppercase">
+              Guardrail &amp; Dedup Pulse
+            </div>
+            <div className="font-display mb-1 text-2xl font-bold text-white">
+              {blockedCount + insufficientCount} Held · {suppressedDuplicates.length} Deduped
+            </div>
+            <div className="mb-5 text-xs text-[#a1a1aa]">
+              Canonical key prevents cross-BP double counting.
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-4 grid grid-cols-7 gap-1.5" aria-hidden="true">
+              {heatmapCells.map((lvl, i) => (
+                <div
+                  key={i}
+                  className={`aspect-square rounded ${
+                    lvl === 1
+                      ? 'bg-[#262626]'
+                      : lvl === 2
+                        ? 'bg-[#7928ca]/40'
+                        : lvl === 3
+                          ? 'bg-[#7928ca]'
+                          : lvl === 4
+                            ? 'bg-[#FF6B35]'
+                            : 'bg-[#ccf381]'
+                  }`}
+                />
+              ))}
+            </div>
             <button
               type="button"
               onClick={onGoToRejectionLab}
-              className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+              className="text-xs font-bold text-[#ccf381] hover:underline"
             >
-              <FlaskConical className="h-3.5 w-3.5" />
-              Rejection Lab
+              Inspect 9 Rejection Scenarios →
             </button>
           </div>
+        </div>
 
-          <div className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 p-2 text-[11px] text-amber-900">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-            <span>
-              All records synthetic; browser persistence is single-user demo storage only.
-            </span>
+        {/* BENTO CARD 7 (Col-span-4 Full-Width Bottom Action Strip) */}
+        <div className="flex min-h-[180px] flex-col items-start justify-between gap-6 rounded-[32px] border border-[#262626] bg-gradient-to-r from-[#121212] to-[#1a1a1a] p-6 transition-all hover:-translate-y-0.5 hover:border-[#404040] sm:flex-row sm:items-center sm:p-8 lg:col-span-4 lg:px-12">
+          <div>
+            <div className="mb-1 inline-flex items-center gap-1.5 text-xs font-bold text-[#ccf381]">
+              <Sparkles className="h-3.5 w-3.5" />
+              Simulated 6-Month Pilot Gate: {pilotEval.decision}
+            </div>
+            <h3 className="font-display mb-1.5 text-2xl font-bold text-white sm:text-3xl">
+              Prove ROI with Matched-Cohort Governance
+            </h3>
+            <p className="max-w-2xl text-xs text-[#a1a1aa] sm:text-sm">
+              Illustrative pilot benchmark (+16.4% cross-sell lift, +11.2pp attach, 84% adoption,
+              96% SLA). All records are synthetic and stored locally in browser storage.
+            </p>
+          </div>
+
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
+            <button
+              type="button"
+              onClick={onGoToPilot}
+              className="rounded-full border border-white/20 bg-transparent px-6 py-3.5 text-sm font-bold whitespace-nowrap text-white transition hover:scale-105 hover:border-white"
+            >
+              Pilot &amp; DPDP Fit
+            </button>
+            <button
+              type="button"
+              onClick={onStartJuryDemo}
+              className="flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-bold whitespace-nowrap text-black transition-all hover:scale-105 hover:bg-[#ccf381]"
+            >
+              Launch Guided Demo
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </div>

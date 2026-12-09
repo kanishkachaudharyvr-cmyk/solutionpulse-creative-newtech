@@ -58,7 +58,6 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
   const blueprintMap = new Map(blueprints.map((b) => [b.id, b]));
   const repMap = new Map(reps.map((r) => [r.id, r]));
 
-  // Segment rollup
   const segmentMap = new Map<
     string,
     { count: number; oneTime: number; arr: number; quoted: number }
@@ -86,7 +85,6 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
     segmentMap.set(seg, curr);
   }
 
-  // Rep workload rollup
   const leadReps = reps.filter((r) => !r.isSpecialist);
   const repWorkload = leadReps.map((rep) => {
     const owned = opportunities.filter(
@@ -117,24 +115,24 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Top Row: Segment Pipeline Rollup + Configurable Governance Policies */}
+      {/* Top Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5 lg:col-span-7">
-          <div className="flex items-center justify-between">
+        <div className="rounded-[28px] border border-[#262626] bg-gradient-to-b from-[#1a1a1a] to-[#121212] p-5 sm:p-6 lg:col-span-7">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-indigo-600" />
-              <h2 className="text-sm font-bold text-slate-900">
+              <TrendingUp className="h-4 w-4 text-[#ccf381]" />
+              <h2 className="font-display text-sm font-bold text-white">
                 Pipeline &amp; Recurring ARR Rollup by Customer Segment
               </h2>
             </div>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+            <span className="rounded-full border border-[#262626] bg-[#0a0a0a] px-3 py-0.5 text-[11px] font-semibold text-[#ccf381]">
               {suppressedDuplicates.length} Duplicates Suppressed
             </span>
           </div>
 
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+              <thead className="border-b border-[#262626] text-[11px] font-semibold text-[#a1a1aa]">
                 <tr>
                   <th className="py-2 pr-3">Segment</th>
                   <th className="px-3 py-2 text-right">Eligible Opps</th>
@@ -143,22 +141,22 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                   <th className="py-2 pl-3 text-right">Quoted</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#262626]">
                 {Array.from(segmentMap.entries()).map(([seg, stats]) => (
                   <tr key={seg}>
-                    <td className="py-2.5 pr-3 font-semibold text-slate-900">
+                    <td className="py-2.5 pr-3 font-semibold text-white">
                       {seg}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono">
+                    <td className="px-3 py-2.5 text-right font-mono text-white/80">
                       {stats.count}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-slate-900">
+                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-white">
                       {formatInrCompact(stats.oneTime)}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-emerald-700">
+                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-[#ccf381]">
                       {formatInrCompact(stats.arr)}
                     </td>
-                    <td className="py-2.5 pl-3 text-right font-mono">
+                    <td className="py-2.5 pl-3 text-right font-mono text-white/80">
                       {stats.quoted}
                     </td>
                   </tr>
@@ -169,24 +167,24 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
         </div>
 
         {/* Configurable Governance Controls */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5 lg:col-span-5">
+        <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-5">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-sm font-bold text-slate-900">
-              Configurable Governance Policies (Live Demo Controls)
+            <SlidersHorizontal className="h-4 w-4 text-[#FF6B35]" />
+            <h2 className="font-display text-sm font-bold text-white">
+              Configurable Governance Policies (Live Controls)
             </h2>
           </div>
-          <p className="mt-1 text-[11px] text-slate-500">
-            Adjust margin guardrail floor or credit split; guardrails update deterministically across all opportunities.
+          <p className="mt-1 text-[11px] text-[#a1a1aa]">
+            Adjust margin floor or credit split; guardrails update deterministically across all opportunities.
           </p>
 
-          <div className="mt-3.5 flex flex-col gap-3.5">
+          <div className="mt-4 flex flex-col gap-3.5">
             <div>
               <div className="flex justify-between text-xs">
-                <label htmlFor="margin-floor-range" className="font-semibold text-slate-800">
+                <label htmlFor="margin-floor-range" className="font-semibold text-white">
                   Gross-Margin Floor Guardrail
                 </label>
-                <span className="font-mono font-bold text-indigo-700">
+                <span className="font-mono font-bold text-[#ccf381]">
                   {policy.marginFloorPct}%
                 </span>
               </div>
@@ -200,9 +198,9 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                 onChange={(e) =>
                   onUpdatePolicy({ marginFloorPct: Number(e.target.value) })
                 }
-                className="mt-1.5 w-full accent-indigo-600"
+                className="mt-1.5 w-full accent-[#ccf381]"
               />
-              <div className="flex justify-between text-[10px] text-slate-400">
+              <div className="flex justify-between text-[10px] text-[#a1a1aa]">
                 <span>8% (Permissive)</span>
                 <span>14% (Default)</span>
                 <span>26% (Strict Services)</span>
@@ -211,10 +209,10 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
 
             <div>
               <div className="flex justify-between text-xs">
-                <label htmlFor="split-range" className="font-semibold text-slate-800">
+                <label htmlFor="split-range" className="font-semibold text-white">
                   Lead / Specialist Attribution Split
                 </label>
-                <span className="font-mono font-bold text-slate-900">
+                <span className="font-mono font-bold text-white">
                   {policy.leadSplitPct}% / {policy.collaboratorSplitPct}%
                 </span>
               </div>
@@ -232,19 +230,19 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                     collaboratorSplitPct: 100 - lead,
                   });
                 }}
-                className="mt-1.5 w-full accent-slate-800"
+                className="mt-1.5 w-full accent-[#7928ca]"
               />
-              <p className="mt-1 text-[10px] text-slate-500">
+              <p className="mt-1 text-[10px] text-[#a1a1aa]">
                 Proposed default 70/30 assumption; requires company approval before production.
               </p>
             </div>
 
             <div>
               <div className="flex justify-between text-xs">
-                <label htmlFor="sla-limit-range" className="font-semibold text-slate-800">
+                <label htmlFor="sla-limit-range" className="font-semibold text-white">
                   SLA Escalation Policy Window
                 </label>
-                <span className="font-mono font-bold text-slate-900">
+                <span className="font-mono font-bold text-[#FF6B35]">
                   {policy.slaHoursLimit} hours
                 </span>
               </div>
@@ -258,55 +256,53 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                 onChange={(e) =>
                   onUpdatePolicy({ slaHoursLimit: Number(e.target.value) })
                 }
-                className="mt-1.5 w-full accent-amber-600"
+                className="mt-1.5 w-full accent-[#FF6B35]"
               />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Middle Row: Rep Workload + SLA Exceptions & Deterministic 48h Breach Simulator */}
+      {/* Middle Row */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Rep Workload */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5 lg:col-span-5">
+        <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-5">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-sm font-bold text-slate-900">
+            <Users className="h-4 w-4 text-[#ccf381]" />
+            <h2 className="font-display text-sm font-bold text-white">
               Rep Workload &amp; Attribution Governance
             </h2>
           </div>
-          <div className="mt-3 flex flex-col gap-2.5">
+          <div className="mt-3.5 flex flex-col gap-2.5">
             {repWorkload.map((item) => (
               <div
                 key={item.rep.id}
-                className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs"
+                className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3 text-xs"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="font-bold text-slate-900">
-                      {item.rep.name}
-                    </span>
-                    <span className="ml-2 text-[11px] text-slate-500">
+                    <span className="font-bold text-white">{item.rep.name}</span>
+                    <span className="ml-2 text-[11px] text-[#a1a1aa]">
                       {item.rep.division} · {item.rep.region}
                     </span>
                   </div>
-                  <span className="rounded bg-indigo-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-800">
+                  <span className="rounded-full bg-[#ccf381]/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#ccf381]">
                     Queue {item.queuedCapped}/{policy.maxQueueItemsPerRep}
                   </span>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-                  <span>Total Owned: {item.activeCount}</span>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#a1a1aa]">
+                  <span>Owned: {item.activeCount}</span>
                   <span>Quoted: {item.quoted}</span>
                   <span
                     className={
                       item.breached > 0
-                        ? 'font-semibold text-rose-600'
-                        : 'text-emerald-700'
+                        ? 'font-semibold text-rose-400'
+                        : 'text-[#ccf381]'
                     }
                   >
                     SLA Breaches: {item.breached}
                   </span>
-                  <span className="font-mono font-semibold text-slate-900">
+                  <span className="font-mono font-semibold text-white">
                     Lead Credit: {formatInr(item.totalCredit)}
                   </span>
                 </div>
@@ -315,24 +311,24 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
           </div>
         </div>
 
-        {/* SLA Exceptions & Deterministic Breach Simulator */}
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5 lg:col-span-7">
+        {/* SLA Exceptions */}
+        <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-amber-600" />
-              <h2 className="text-sm font-bold text-slate-900">
+              <Clock className="h-4 w-4 text-[#FF6B35]" />
+              <h2 className="font-display text-sm font-bold text-white">
                 48-Hour SLA Monitor &amp; Deterministic Escalation Simulator
               </h2>
             </div>
-            <span className="text-[11px] text-slate-500">
-              Click &ldquo;Simulate 48h Breach&rdquo; to escalate &amp; reassign deterministically
+            <span className="text-[11px] text-[#a1a1aa]">
+              Click &ldquo;Simulate 48h Breach&rdquo; to escalate &amp; reassign
             </span>
           </div>
 
-          <div className="mt-3 max-h-[340px] overflow-x-auto overflow-y-auto pr-1">
+          <div className="mt-3.5 max-h-[340px] overflow-x-auto overflow-y-auto pr-1">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-white text-[11px] font-semibold text-slate-500">
-                <tr className="border-b border-slate-200">
+              <thead className="sticky top-0 bg-[#121212] text-[11px] font-semibold text-[#a1a1aa]">
+                <tr className="border-b border-[#262626]">
                   <th className="py-2 pr-2">Account / Blueprint</th>
                   <th className="px-2 py-2">Lead Owner</th>
                   <th className="px-2 py-2">SLA Timer</th>
@@ -340,7 +336,7 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                   <th className="py-2 pl-2 text-right">Governance Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#262626]">
                 {opportunities
                   .filter(
                     (o) =>
@@ -363,34 +359,34 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                           <button
                             type="button"
                             onClick={() => onSelectOpportunityAndSwitchToRep(opp.id)}
-                            className="text-left font-semibold text-indigo-700 hover:underline"
+                            className="text-left font-semibold text-[#ccf381] hover:underline"
                           >
                             {acc?.name}
                           </button>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="text-[10px] text-[#a1a1aa]">
                             {opp.id} · {bp?.id}
                           </div>
                         </td>
                         <td className="px-2 py-2.5">
-                          <div className="font-medium text-slate-800">
+                          <div className="font-medium text-white">
                             {owner?.name}
                           </div>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="text-[10px] text-[#a1a1aa]">
                             Backup: {backup?.name}
                           </div>
                         </td>
                         <td className="px-2 py-2.5">
-                          <div className="font-mono text-[11px] font-semibold text-slate-800">
+                          <div className="font-mono text-[11px] font-semibold text-white">
                             {opp.slaElapsedHours}h / {opp.slaLimitHours}h
                           </div>
-                          <div className="mt-1 h-1.5 w-20 overflow-hidden rounded-full bg-slate-200">
+                          <div className="mt-1 h-1.5 w-20 overflow-hidden rounded-full bg-[#262626]">
                             <div
                               className={`h-full rounded-full ${
                                 opp.slaBreached
-                                  ? 'bg-rose-600'
+                                  ? 'bg-rose-500'
                                   : pct >= 70
-                                    ? 'bg-amber-500'
-                                    : 'bg-emerald-500'
+                                    ? 'bg-[#FF6B35]'
+                                    : 'bg-[#ccf381]'
                               }`}
                               style={{ width: `${pct}%` }}
                             />
@@ -400,12 +396,12 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                               opp.status === 'REASSIGNED'
-                                ? 'bg-amber-100 text-amber-900'
+                                ? 'bg-[#FF6B35]/20 text-orange-300'
                                 : opp.status === 'QUOTED'
-                                  ? 'bg-emerald-100 text-emerald-800'
+                                  ? 'bg-[#ccf381]/20 text-[#ccf381]'
                                   : opp.status === 'ACCEPTED'
-                                    ? 'bg-indigo-100 text-indigo-800'
-                                    : 'bg-sky-100 text-sky-800'
+                                    ? 'bg-[#7928ca]/30 text-purple-200'
+                                    : 'bg-sky-500/20 text-sky-300'
                             }`}
                           >
                             {opp.status}
@@ -413,28 +409,28 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                         </td>
                         <td className="py-2.5 pl-2 text-right">
                           {opp.status === 'REASSIGNED' ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-orange-300">
                               <ArrowRightLeft className="h-3.5 w-3.5" />
                               Reassigned
                             </span>
                           ) : opp.status === 'QUOTED' ||
                             opp.status === 'NEGOTIATION' ||
                             opp.status === 'WON' ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#ccf381]">
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               {opp.status}
                             </span>
                           ) : opp.status === 'LOST' ||
                             opp.status === 'DISMISSED' ||
                             opp.status === 'EXPIRED' ? (
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-[#a1a1aa]">
                               Closed ({opp.status})
                             </span>
                           ) : (
                             <button
                               type="button"
                               onClick={() => onSimulateSlaBreach(opp.id)}
-                              className="inline-flex items-center gap-1 rounded-md border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-800 transition hover:bg-rose-100"
+                              className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1 text-[11px] font-bold text-rose-300 transition hover:bg-rose-500 hover:text-white"
                             >
                               <AlertOctagon className="h-3 w-3" />
                               Simulate {policy.slaHoursLimit}h Breach
@@ -450,16 +446,16 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
         </div>
       </div>
 
-      {/* Immutable Audit Log */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5">
+      {/* Session Governance Event Log */}
+      <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ClipboardList className="h-4 w-4 text-indigo-600" />
+            <ClipboardList className="h-4 w-4 text-[#ccf381]" />
             <div>
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="font-display text-sm font-bold text-white">
                 Session Governance Event Log ({filteredEvents.length} Events)
               </h2>
-              <p className="text-[10px] text-slate-500">
+              <p className="text-[10px] text-[#a1a1aa]">
                 Client-side demo ledger (localStorage); production requires server-enforced append-only audit storage.
               </p>
             </div>
@@ -468,23 +464,23 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
             aria-label="Filter audit log by event type"
             value={eventFilter}
             onChange={(e) => setEventFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+            className="rounded-full border border-[#262626] bg-[#0a0a0a] px-3 py-1.5 text-xs font-medium text-white"
           >
-            <option value="ALL">All Event Types</option>
-            <option value="OPPORTUNITY_CREATED">Created</option>
-            <option value="ACCEPTED">Accepted</option>
-            <option value="QUOTE_GENERATED">Quote Generated</option>
-            <option value="SLA_BREACH_SIMULATED">SLA Breach</option>
-            <option value="REASSIGNED">Reassigned</option>
-            <option value="DUPLICATE_SUPPRESSED">Duplicate Suppressed</option>
-            <option value="GUARDRAIL_BLOCKED">Guardrail Blocked</option>
-            <option value="POLICY_UPDATED">Policy Updated</option>
+            <option value="ALL" className="bg-[#121212]">All Event Types</option>
+            <option value="OPPORTUNITY_CREATED" className="bg-[#121212]">Created</option>
+            <option value="ACCEPTED" className="bg-[#121212]">Accepted</option>
+            <option value="QUOTE_GENERATED" className="bg-[#121212]">Quote Generated</option>
+            <option value="SLA_BREACH_SIMULATED" className="bg-[#121212]">SLA Breach</option>
+            <option value="REASSIGNED" className="bg-[#121212]">Reassigned</option>
+            <option value="DUPLICATE_SUPPRESSED" className="bg-[#121212]">Duplicate Suppressed</option>
+            <option value="GUARDRAIL_BLOCKED" className="bg-[#121212]">Guardrail Blocked</option>
+            <option value="POLICY_UPDATED" className="bg-[#121212]">Policy Updated</option>
           </select>
         </div>
 
-        <div className="mt-3 max-h-72 overflow-y-auto rounded-lg border border-slate-100">
+        <div className="mt-3.5 max-h-72 overflow-y-auto rounded-2xl border border-[#262626] bg-[#0a0a0a]">
           <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 bg-slate-50 text-[11px] font-semibold text-slate-500">
+            <thead className="sticky top-0 bg-[#1a1a1a] text-[11px] font-semibold text-[#a1a1aa]">
               <tr>
                 <th className="px-3 py-2">Time</th>
                 <th className="px-3 py-2">Event</th>
@@ -493,24 +489,24 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                 <th className="px-3 py-2">Audit Summary</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#262626]">
               {filteredEvents.map((ev) => (
-                <tr key={ev.id} className="hover:bg-slate-50/70">
-                  <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-slate-500">
+                <tr key={ev.id} className="hover:bg-[#161616]">
+                  <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-[#a1a1aa]">
                     {formatTimestampShort(ev.timestamp)}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
-                    <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-800">
+                    <span className="rounded-full bg-[#262626] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
                       {ev.eventType}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 text-slate-700">
+                  <td className="whitespace-nowrap px-3 py-2 text-white/80">
                     {ev.actor}
                   </td>
-                  <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-indigo-700">
+                  <td className="whitespace-nowrap px-3 py-2 font-mono text-[11px] text-[#ccf381]">
                     {ev.opportunityId}
                   </td>
-                  <td className="px-3 py-2 text-slate-700">{ev.summary}</td>
+                  <td className="px-3 py-2 text-white/85">{ev.summary}</td>
                 </tr>
               ))}
             </tbody>

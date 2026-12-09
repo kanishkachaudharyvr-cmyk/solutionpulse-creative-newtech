@@ -13,6 +13,7 @@ declare module 'lucide-react' {
   export const AlertTriangle: LucideIcon;
   export const ArrowRight: LucideIcon;
   export const ArrowRightLeft: LucideIcon;
+  export const ArrowUpRight: LucideIcon;
   export const Award: LucideIcon;
   export const BarChart3: LucideIcon;
   export const BookOpen: LucideIcon;
@@ -37,6 +38,7 @@ declare module 'lucide-react' {
   export const HelpCircle: LucideIcon;
   export const Layers: LucideIcon;
   export const Lock: LucideIcon;
+  export const Menu: LucideIcon;
   export const MessageSquare: LucideIcon;
   export const Network: LucideIcon;
   export const PlayCircle: LucideIcon;

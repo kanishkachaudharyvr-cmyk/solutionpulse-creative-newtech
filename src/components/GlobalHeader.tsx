@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Activity,
   BarChart3,
   Briefcase,
   Database,
@@ -66,99 +65,81 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
   onResetDemo,
 }) => {
   return (
-    <header className="z-30 border-b border-slate-200 bg-white/95 backdrop-blur md:sticky md:top-0">
-      <div className="mx-auto max-w-[1440px] px-4 py-3 sm:px-6">
+    <header className="z-30 border-b border-[#262626] bg-[#050505]/90 backdrop-blur-md md:sticky md:top-0">
+      <div className="mx-auto max-w-[1440px] px-4 py-3.5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Brand Logo matching project(2).zip */}
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onReturnToLanding}
-              title="Return to Executive Overview"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-amber-400 shadow-sm transition hover:bg-slate-800"
+              title="Return to Landing Page"
+              className="flex items-center gap-2.5 text-left transition hover:opacity-90"
             >
-              <Activity className="h-5 w-5" />
-            </button>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={onReturnToLanding}
-                  className="text-base font-bold tracking-tight text-slate-900 hover:text-indigo-700 sm:text-lg"
-                >
-                  SolutionPulse
-                </button>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
-                  Creative Newtech × IITB PS-1
-                </span>
-                <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 md:inline-block">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#ccf381"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-6 w-6 shrink-0"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <path d="M9 3v18" />
+                <path d="M15 9h-6" />
+              </svg>
+              <div>
+                <div className="font-display flex items-center gap-2 text-lg font-bold tracking-tight text-white sm:text-xl">
+                  <span>
+                    Solution<span className="text-[#ccf381]">Pulse</span>
+                  </span>
+                  <span className="hidden rounded-full border border-[#ccf381]/30 bg-[#ccf381]/10 px-2 py-0.5 text-[10px] font-bold text-[#ccf381] sm:inline-block">
+                    CNL × IITB
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#a1a1aa]">
                   Synthetic Demo · Local Persistence
-                </span>
+                </p>
               </div>
-              <p className="text-xs text-slate-500">
-                B2B Wallet-Share &amp; Explainable Solution-Selling Decision Cockpit
-              </p>
-            </div>
+            </button>
           </div>
 
-          {/* Primary Navigation Pills */}
+          {/* Floating Bento Pill Navigation matching project(2).zip */}
           <nav
-            className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1"
+            className="flex flex-wrap items-center gap-1 rounded-full border border-[#262626] bg-[#121212] p-1"
             aria-label="Primary application views"
           >
-            <button
-              type="button"
-              onClick={() => onTabChange('executive')}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
-                activeTab === 'executive'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Gauge className="h-3.5 w-3.5" />
-              Command Center
-            </button>
-            <button
-              type="button"
-              onClick={() => onTabChange('cockpit')}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
-                activeTab === 'cockpit'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Briefcase className="h-3.5 w-3.5" />
-              Cockpit
-            </button>
-            <button
-              type="button"
-              onClick={() => onTabChange('data-lab')}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
-                activeTab === 'data-lab'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <FlaskConical className="h-3.5 w-3.5" />
-              Intelligence Lab
-            </button>
-            <button
-              type="button"
-              onClick={() => onTabChange('pilot')}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
-                activeTab === 'pilot'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <BarChart3 className="h-3.5 w-3.5" />
-              Pilot &amp; Governance
-            </button>
+            {[
+              { id: 'executive', label: 'Command Center', icon: Gauge },
+              { id: 'cockpit', label: 'Cockpit', icon: Briefcase },
+              { id: 'data-lab', label: 'Intelligence Lab', icon: FlaskConical },
+              { id: 'pilot', label: 'Pilot & Governance', icon: BarChart3 },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onTabChange(item.id as ActiveTab)}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap ${
+                    isActive
+                      ? 'bg-white text-black shadow-sm'
+                      : 'text-[#a1a1aa] hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
+                </button>
+              );
+            })}
           </nav>
 
-          {/* Persona Switcher + Segment Filter + Jury Demo + Reset */}
+          {/* Persona Pill Switcher + Segment Filter + Jury Demo + Reset */}
           <div className="flex flex-wrap items-center gap-2">
             <div
-              className="flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+              className="flex items-center rounded-full border border-[#262626] bg-[#121212] p-0.5"
               role="group"
               aria-label="Persona switcher"
             >
@@ -168,10 +149,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                   onPersonaChange('Salesperson');
                   onTabChange('cockpit');
                 }}
-                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                   persona === 'Salesperson' && activeTab === 'cockpit'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-700 hover:text-slate-900'
+                    ? 'bg-[#ccf381] text-black'
+                    : 'text-[#a1a1aa] hover:text-white'
                 }`}
               >
                 <UserCheck className="h-3.5 w-3.5" />
@@ -183,10 +164,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                   onPersonaChange('Sales Head');
                   onTabChange('cockpit');
                 }}
-                className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                   persona === 'Sales Head' && activeTab === 'cockpit'
-                    ? 'bg-slate-900 text-amber-300 shadow-xs'
-                    : 'text-slate-700 hover:text-slate-900'
+                    ? 'bg-gradient-to-r from-[#FF6B35] to-[#F7931E] text-black'
+                    : 'text-[#a1a1aa] hover:text-white'
                 }`}
               >
                 <Users className="h-3.5 w-3.5" />
@@ -200,10 +181,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               onChange={(e) =>
                 onSegmentChange(e.target.value as CustomerSegment | 'ALL')
               }
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-2xs focus:border-indigo-500 focus:outline-none"
+              className="rounded-full border border-[#262626] bg-[#121212] px-3 py-1.5 text-xs font-medium text-white focus:border-[#ccf381] focus:outline-none"
             >
               {SEGMENTS.map((seg) => (
-                <option key={seg} value={seg}>
+                <option key={seg} value={seg} className="bg-[#121212] text-white">
                   {seg === 'ALL' ? 'All Segments (4)' : seg}
                 </option>
               ))}
@@ -212,10 +193,10 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
             <button
               type="button"
               onClick={onStartJuryDemo}
-              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition hover:scale-105 ${
                 juryDemoActive
-                  ? 'bg-amber-400 text-slate-950'
-                  : 'border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                  ? 'bg-[#ccf381] text-black'
+                  : 'border border-[#ccf381]/40 bg-[#ccf381]/10 text-[#ccf381] hover:bg-[#ccf381] hover:text-black'
               }`}
             >
               <PlayCircle className="h-3.5 w-3.5" />
@@ -226,88 +207,88 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
               type="button"
               onClick={onResetDemo}
               title="Reset prototype state to initial demo baseline"
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+              className="rounded-full border border-[#262626] bg-[#121212] px-3 py-1.5 text-xs font-semibold text-[#a1a1aa] transition hover:border-[#404040] hover:text-white"
             >
               Reset
             </button>
           </div>
         </div>
 
-        {/* Bottom KPI Strip */}
+        {/* Bottom Bento KPI Strip */}
         <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-          <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2">
+          <div className="flex items-center justify-between rounded-2xl border border-[#262626] bg-[#121212] px-3.5 py-2.5">
             <div>
-              <div className="text-[11px] font-medium text-slate-500">
+              <div className="text-[11px] font-medium text-[#a1a1aa]">
                 Forecast One-Time
               </div>
-              <div className="text-sm font-bold text-slate-900">
+              <div className="font-display text-sm font-bold text-white sm:text-base">
                 {formatInrCompact(kpis.activePipelineOneTimeInr)}
               </div>
             </div>
-            <TrendingUp className="h-4 w-4 text-indigo-600" />
+            <TrendingUp className="h-4 w-4 text-[#7928ca]" />
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50/60 px-3 py-2">
+          <div className="flex items-center justify-between rounded-2xl border border-[#262626] bg-[#121212] px-3.5 py-2.5">
             <div>
-              <div className="text-[11px] font-medium text-emerald-700">
+              <div className="text-[11px] font-medium text-[#ccf381]">
                 Forecast ARR / AMC
               </div>
-              <div className="text-sm font-bold text-emerald-900">
+              <div className="font-display text-sm font-bold text-[#ccf381] sm:text-base">
                 {formatInrCompact(kpis.recurringArrInr)}
               </div>
             </div>
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <ShieldCheck className="h-4 w-4 text-[#ccf381]" />
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50/50 px-3 py-2">
+          <div className="flex items-center justify-between rounded-2xl border border-[#262626] bg-[#121212] px-3.5 py-2.5">
             <div>
-              <div className="text-[11px] font-medium text-indigo-700">
+              <div className="text-[11px] font-medium text-[#a1a1aa]">
                 Invoice-Realized
               </div>
-              <div className="text-sm font-bold text-indigo-950">
+              <div className="font-display text-sm font-bold text-white sm:text-base">
                 {formatInrCompact(kpis.realizedTotalInr)}
               </div>
             </div>
-            <Database className="h-4 w-4 text-indigo-600" />
+            <Database className="h-4 w-4 text-[#FF6B35]" />
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2">
+          <div className="flex items-center justify-between rounded-2xl border border-[#262626] bg-[#121212] px-3.5 py-2.5">
             <div>
-              <div className="text-[11px] font-medium text-slate-500">
+              <div className="text-[11px] font-medium text-[#a1a1aa]">
                 Margin (Floor {policy.marginFloorPct}%)
               </div>
               <div
-                className={`text-sm font-bold ${
+                className={`font-display text-sm font-bold sm:text-base ${
                   kpis.blendedMarginPct >= policy.marginFloorPct
-                    ? 'text-slate-900'
-                    : 'text-rose-600'
+                    ? 'text-white'
+                    : 'text-rose-400'
                 }`}
               >
                 {formatPct(kpis.blendedMarginPct)}
               </div>
             </div>
-            <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+            <span className="rounded-full bg-[#262626] px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
               {policy.leadSplitPct}/{policy.collaboratorSplitPct}
             </span>
           </div>
 
-          <div className="col-span-2 flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 sm:col-span-1">
+          <div className="col-span-2 flex items-center justify-between rounded-2xl border border-[#262626] bg-[#121212] px-3.5 py-2.5 sm:col-span-1">
             <div>
-              <div className="text-[11px] font-medium text-slate-500">
+              <div className="text-[11px] font-medium text-[#a1a1aa]">
                 Quoted / SLA ({policy.slaHoursLimit}h)
               </div>
-              <div className="text-sm font-bold text-slate-900">
+              <div className="font-display text-sm font-bold text-white">
                 {kpis.quotedCount} Quoted ·{' '}
                 <span
                   className={
-                    kpis.slaBreachCount > 0 ? 'text-rose-600' : 'text-emerald-700'
+                    kpis.slaBreachCount > 0 ? 'text-rose-400' : 'text-[#ccf381]'
                   }
                 >
                   {kpis.slaBreachCount} Breach
                 </span>
               </div>
             </div>
-            <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-800">
+            <span className="rounded-full bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-black">
               {kpis.eligibleCount}
             </span>
           </div>

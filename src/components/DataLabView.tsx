@@ -172,7 +172,6 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
 }) => {
   const [subTab, setSubTab] = useState<LabSubTab>('rejection');
 
-  // Commercial Impact Simulator state
   const [presetName, setPresetName] = useState<
     'Conservative' | 'Base' | 'Optimistic' | 'Custom'
   >('Base');
@@ -180,12 +179,10 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
     COMMERCIAL_SCENARIO_PRESETS.Base,
   );
 
-  // Live Benchmark runner state
   const [liveBenchmarks, setLiveBenchmarks] = useState<ScaleBenchmarkRow[] | null>(
     null,
   );
 
-  // Weight sensitivity & bundle optimizer state
   const [testWeights, setTestWeights] = useState<ScoreWeights>(policy.weights);
   const [optAccountId, setOptAccountId] = useState<string>('ACC-001');
   const [optBpId, setOptBpId] = useState<string>('BP-01');
@@ -235,7 +232,6 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
 
   const evaluationSummary = useMemo(() => runSyntheticEvaluation(), []);
 
-  // Weight sensitivity ranking comparison
   const sensitivityRows = useMemo(() => {
     const accMap = new Map(accounts.map((a) => [a.id, a]));
     const bpMap = new Map(blueprints.map((b) => [b.id, b]));
@@ -280,7 +276,6 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
     }));
   }, [opportunities, accounts, blueprints, catalog, interactions, policy, testWeights]);
 
-  // Graph bundle optimizer preview
   const optimizerResult = useMemo(() => {
     const acc = accounts.find((a) => a.id === optAccountId) ?? accounts[0];
     const bp = blueprints.find((b) => b.id === optBpId) ?? blueprints[0];
@@ -297,17 +292,17 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Sub-navigation bar inside Intelligence & Evidence Lab */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+      {/* Sub-navigation Pill Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] border border-[#262626] bg-[#121212] p-4">
         <div>
-          <div className="text-xs font-bold text-slate-900">
+          <div className="font-display text-sm font-bold text-white">
             Intelligence &amp; Evidence Laboratory
           </div>
-          <div className="text-[11px] text-slate-500">
+          <div className="text-[11px] text-[#a1a1aa]">
             Live engine decision audits, commercial impact, 12k-account scale benchmarks, sensitivity &amp; leakage-safe evaluation
           </div>
         </div>
-        <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+        <div className="flex flex-wrap gap-1 rounded-full border border-[#262626] bg-[#0a0a0a] p-1">
           {[
             { id: 'rejection', label: 'Rejection Lab (9)', icon: FlaskConical },
             { id: 'commercial', label: 'Commercial Simulator', icon: Calculator },
@@ -319,10 +314,10 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id as LabSubTab)}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 subTab === tab.id
-                  ? 'bg-slate-900 text-amber-300 shadow-xs'
-                  : 'text-slate-700 hover:text-slate-900'
+                  ? 'bg-[#ccf381] text-black shadow-sm'
+                  : 'text-[#a1a1aa] hover:text-white'
               }`}
             >
               <tab.icon className="h-3.5 w-3.5" />
@@ -332,71 +327,70 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
         </div>
       </div>
 
-      {/* 1. RECOMMENDATION REJECTION LAB (PHASE 6) */}
+      {/* 1. RECOMMENDATION REJECTION LAB */}
       {subTab === 'rejection' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <FlaskConical className="h-5 w-5 text-indigo-600" />
+              <h2 className="font-display flex items-center gap-2 text-base font-bold text-white">
+                <FlaskConical className="h-5 w-5 text-[#ccf381]" />
                 Recommendation Rejection Lab (9 Reproducible Engine Scenarios)
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Executes the live recommendation engine (not static cards) to demonstrate both eligible bundles and why unsafe/low-margin/unsupported pitches are blocked.
+              <p className="mt-0.5 text-xs text-[#a1a1aa]">
+                Executes the live recommendation engine (not static cards) to demonstrate eligible bundles and why unsafe/low-margin/unsupported pitches are blocked.
               </p>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700">
-              Active Margin Floor: {policy.marginFloorPct}% · Min Cohort: {policy.minCohortSupport}
+            <span className="rounded-full border border-[#262626] bg-[#0a0a0a] px-3 py-1 font-mono text-[11px] font-semibold text-[#ccf381]">
+              Margin Floor: {policy.marginFloorPct}% · Min Cohort: {policy.minCohortSupport}
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
             {rejectionScenarios.map((sc) => {
               const badgeCls =
                 sc.finalDecision === 'ELIGIBLE'
-                  ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
-                  : sc.finalDecision === 'HELD_UNKNOWN'
-                    ? 'bg-violet-100 text-violet-900 border-violet-200'
-                    : sc.finalDecision === 'INSUFFICIENT_DATA'
-                      ? 'bg-violet-100 text-violet-900 border-violet-200'
-                      : sc.finalDecision === 'DEFERRED_CAPACITY'
-                        ? 'bg-amber-100 text-amber-900 border-amber-200'
-                        : 'bg-rose-100 text-rose-900 border-rose-200';
+                  ? 'bg-[#ccf381] text-black border-[#ccf381]'
+                  : sc.finalDecision === 'HELD_UNKNOWN' ||
+                      sc.finalDecision === 'INSUFFICIENT_DATA'
+                    ? 'bg-[#7928ca]/30 text-purple-200 border-[#7928ca]/50'
+                    : sc.finalDecision === 'DEFERRED_CAPACITY'
+                      ? 'bg-[#FF6B35]/20 text-orange-300 border-[#FF6B35]/40'
+                      : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
 
               return (
                 <div
                   key={sc.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs"
+                  className="flex flex-col justify-between rounded-2xl border border-[#262626] bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] p-4 text-xs transition hover:border-[#404040]"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span className="font-bold text-slate-900">{sc.title}</span>
+                      <span className="font-display font-bold text-white">{sc.title}</span>
                       <span
-                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${badgeCls}`}
+                        className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${badgeCls}`}
                       >
                         {sc.finalDecision}
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] font-semibold text-indigo-700">
+                    <div className="mt-1 text-[11px] font-semibold text-[#ccf381]">
                       {sc.accountName} · {sc.sku} ({sc.blueprintId})
                     </div>
-                    <div className="mt-2 rounded bg-white p-2 text-[11px] text-slate-600">
+                    <div className="mt-2.5 rounded-xl border border-[#262626] bg-[#121212] p-2.5 text-[11px] text-[#a1a1aa]">
                       <div>
-                        <strong>Input:</strong> {sc.inputSummary}
+                        <strong className="text-white">Input:</strong> {sc.inputSummary}
                       </div>
                       <div className="mt-1">
-                        <strong>Rule:</strong> {sc.triggeredRule}
+                        <strong className="text-white">Rule:</strong> {sc.triggeredRule}
                       </div>
                       <div className="mt-1">
-                        <strong>Reason:</strong> {sc.reasonDetail}
+                        <strong className="text-white">Reason:</strong> {sc.reasonDetail}
                       </div>
                     </div>
                     {sc.rejectionCodes.length > 0 && (
-                      <div className="mt-2 flex flex-wrap gap-1">
+                      <div className="mt-2.5 flex flex-wrap gap-1">
                         {sc.rejectionCodes.map((rc) => (
                           <span
                             key={rc}
-                            className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-800"
+                            className="rounded-full bg-[#262626] px-2 py-0.5 font-mono text-[10px] font-semibold text-white"
                           >
                             {rc}
                           </span>
@@ -404,8 +398,8 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                       </div>
                     )}
                   </div>
-                  <div className="mt-2.5 border-t border-slate-200 pt-2 text-[11px] text-slate-700">
-                    <strong>Human Follow-Up:</strong> {sc.recommendedHumanFollowUp}
+                  <div className="mt-3 border-t border-[#262626] pt-2 text-[11px] text-white/80">
+                    <strong className="text-[#ccf381]">Follow-Up:</strong> {sc.recommendedHumanFollowUp}
                   </div>
                 </div>
               );
@@ -414,14 +408,14 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
         </div>
       )}
 
-      {/* 2. COMMERCIAL IMPACT SIMULATOR (PHASE 7) */}
+      {/* 2. COMMERCIAL IMPACT SIMULATOR */}
       {subTab === 'commercial' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-5">
-            <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Calculator className="h-4 w-4 text-indigo-600" />
-                Commercial Assumptions &amp; Presets
+          <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display flex items-center gap-2 text-sm font-bold text-white">
+                <Calculator className="h-4 w-4 text-[#ccf381]" />
+                Commercial Assumptions
               </h2>
               <div className="flex gap-1">
                 {(['Conservative', 'Base', 'Optimistic'] as const).map((p) => (
@@ -432,10 +426,10 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                       setPresetName(p);
                       setImpactInputs(COMMERCIAL_SCENARIO_PRESETS[p]);
                     }}
-                    className={`rounded px-2 py-1 text-[11px] font-semibold ${
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${
                       presetName === p
-                        ? 'bg-indigo-600 text-white'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        ? 'bg-[#ccf381] text-black'
+                        : 'bg-[#262626] text-white/80 hover:text-white'
                     }`}
                   >
                     {p}
@@ -457,8 +451,8 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                 return (
                   <div key={ctrl.key}>
                     <div className="flex justify-between">
-                      <span className="font-semibold text-slate-700">{ctrl.label}</span>
-                      <span className="font-mono font-bold text-indigo-700">{val}</span>
+                      <span className="font-semibold text-white">{ctrl.label}</span>
+                      <span className="font-mono font-bold text-[#ccf381]">{val}</span>
                     </div>
                     <input
                       type="range"
@@ -473,7 +467,7 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                           [ctrl.key]: Number(e.target.value),
                         }));
                       }}
-                      className="mt-1 w-full accent-indigo-600"
+                      className="mt-1 w-full accent-[#ccf381]"
                     />
                   </div>
                 );
@@ -481,146 +475,146 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-7">
+          <div className="flex flex-col gap-4 rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-slate-900">
+              <h2 className="font-display text-sm font-bold text-white">
                 Illustrative 6-Month Commercial Impact ({impactResult.scenarioLabel} Scenario)
               </h2>
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
+              <span className="rounded-full bg-[#FF6B35]/20 px-3 py-0.5 text-[11px] font-bold text-orange-300">
                 Modeled Planning Output · Not Realized Revenue
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Expected Won Deals</div>
-                <div className="mt-1 font-mono text-lg font-extrabold text-slate-900">
+              <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3.5">
+                <div className="text-[11px] text-[#a1a1aa]">Expected Won Deals</div>
+                <div className="font-display mt-1 text-xl font-bold text-white">
                   {impactResult.expectedConvertedWon}
                 </div>
-                <div className="text-[10px] text-slate-500">
+                <div className="text-[10px] text-[#a1a1aa]">
                   From {impactResult.expectedOpportunities} detected opps
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Incremental 1-Time Rev</div>
-                <div className="mt-1 font-mono text-lg font-extrabold text-slate-900">
+              <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3.5">
+                <div className="text-[11px] text-[#a1a1aa]">Incremental 1-Time Rev</div>
+                <div className="font-display mt-1 text-xl font-bold text-white">
                   {formatInrCompact(impactResult.incrementalOneTimeRevenueInr)}
                 </div>
-                <div className="text-[10px] text-slate-500">No recurring double-count</div>
+                <div className="text-[10px] text-[#a1a1aa]">No recurring double-count</div>
               </div>
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                <div className="text-[11px] text-emerald-700">Annualized ARR Run-Rate</div>
-                <div className="mt-1 font-mono text-lg font-extrabold text-emerald-900">
+              <div className="rounded-2xl border border-[#ccf381]/30 bg-[#ccf381]/10 p-3.5">
+                <div className="text-[11px] text-[#ccf381]">Annualized ARR Run-Rate</div>
+                <div className="font-display mt-1 text-xl font-bold text-[#ccf381]">
                   {formatInrCompact(impactResult.incrementalAnnualizedArrInr)}
                 </div>
-                <div className="text-[10px] text-emerald-700">
+                <div className="text-[10px] text-[#ccf381]/80">
                   6M Recognized: {formatInrCompact(impactResult.sixMonthRecognizedArrInr)}
                 </div>
               </div>
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3">
-                <div className="text-[11px] text-indigo-700">6M Incremental Gross Profit</div>
-                <div className="mt-1 font-mono text-lg font-extrabold text-indigo-950">
+              <div className="rounded-2xl border border-[#7928ca]/40 bg-[#7928ca]/15 p-3.5">
+                <div className="text-[11px] text-purple-200">6M Incremental Gross Profit</div>
+                <div className="font-display mt-1 text-xl font-bold text-white">
                   {formatInrCompact(impactResult.incrementalGrossProfitInr)}
                 </div>
-                <div className="text-[10px] text-indigo-700">
+                <div className="text-[10px] text-purple-200/80">
                   Costs: {formatInrCompact(impactResult.totalSixMonthCostsInr)}
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-900 bg-slate-900 p-3 text-white">
-                <div className="text-[11px] text-slate-300">Net Contribution &amp; ROI</div>
-                <div className="mt-1 font-mono text-lg font-extrabold text-amber-300">
+              <div className="rounded-2xl bg-white p-3.5 text-black">
+                <div className="text-[11px] font-semibold text-black/60">Net Contribution &amp; ROI</div>
+                <div className="font-display mt-1 text-xl font-bold text-black">
                   {formatInrCompact(impactResult.netContributionAfterCostsInr)}
                 </div>
-                <div className="text-[10px] text-slate-300">
+                <div className="text-[10px] font-bold text-black/70">
                   Illustrative ROI: {impactResult.illustrativeRoiPct}%
                 </div>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="text-[11px] text-slate-500">Productivity &amp; Break-Even</div>
-                <div className="mt-1 font-mono text-sm font-extrabold text-slate-900">
+              <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3.5">
+                <div className="text-[11px] text-[#a1a1aa]">Productivity &amp; Break-Even</div>
+                <div className="font-display mt-1 text-sm font-bold text-white">
                   {formatInrCompact(impactResult.grossProfitPerSalespersonInr)} GP/Rep
                 </div>
-                <div className="text-[10px] text-slate-500">
+                <div className="text-[10px] text-[#a1a1aa]">
                   Break-even: {impactResult.breakEvenMonths ?? 'N/A'} mo · {impactResult.hoursSavedSixMonths}h saved
                 </div>
               </div>
             </div>
 
-            <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-[11px] text-amber-950">
-              <strong>Wallet-Share &amp; Revenue Integrity:</strong> Total 6-month recognized revenue combines incremental one-time hardware/software with 50% prorated in-period ARR recognition (avoiding full-year ARR inflation). Where customer total IT spend is unavailable, pilot performance uses proxy metrics: Captured Spend/Account, Cross-Sell Revenue, Solution Attach Rate, and Blueprint Completeness.
+            <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3.5 text-[11px] text-white/80">
+              <strong className="text-[#ccf381]">Wallet-Share &amp; Revenue Integrity:</strong> Total 6-month recognized revenue combines incremental one-time hardware/software with 50% prorated in-period ARR recognition. Where total customer IT spend is unavailable, pilot tracking uses proxy KPIs: Captured Spend/Account, Cross-Sell Revenue, Attach Rate, and Blueprint Completeness.
             </div>
           </div>
         </div>
       )}
 
-      {/* 3. SCALE BENCHMARK LAB (PHASE 8) */}
+      {/* 3. SCALE BENCHMARK LAB */}
       {subTab === 'benchmarks' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <Gauge className="h-5 w-5 text-indigo-600" />
+              <h2 className="font-display flex items-center gap-2 text-base font-bold text-white">
+                <Gauge className="h-5 w-5 text-[#ccf381]" />
                 Enterprise-Scale Benchmark Laboratory (18-Blueprint Catalogue)
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Reproducible seeded synthetic benchmarks (<code className="font-mono">npm run benchmark</code> · seed <code className="font-mono">20261212</code>). Default table shows measured Node v24.13.0 results (Intel Pentium 4417U 2.30GHz); click below to run live in your browser.
+              <p className="mt-0.5 text-xs text-[#a1a1aa]">
+                Reproducible seeded synthetic benchmarks (<code className="font-mono text-[#ccf381]">npm run benchmark</code> · seed <code className="font-mono">20261212</code>). Default shows measured Node v24.13.0 results (Intel Pentium 4417U 2.30GHz); run live in browser anytime.
               </p>
             </div>
             <button
               type="button"
               onClick={handleRunBrowserBenchmark}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#ccf381] px-4 py-2 text-xs font-bold text-black transition hover:scale-105"
             >
               <PlayCircle className="h-4 w-4" />
               Run Live Browser Benchmark (15 → 5,000)
             </button>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-[#262626] bg-[#0a0a0a]">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
+              <thead className="border-b border-[#262626] bg-[#1a1a1a] text-[11px] font-semibold text-[#a1a1aa]">
                 <tr>
-                  <th className="px-3 py-2">Accounts</th>
-                  <th className="px-3 py-2">BPs</th>
-                  <th className="px-3 py-2 text-right">Gen + Val (ms)</th>
-                  <th className="px-3 py-2 text-right">Score (ms)</th>
-                  <th className="px-3 py-2 text-right">Throughput</th>
-                  <th className="px-3 py-2 text-right">P50 / P95 / P99 (ms)</th>
-                  <th className="px-3 py-2 text-right">Eligible Opps</th>
-                  <th className="px-3 py-2 text-right">Cross-BP Dups</th>
-                  <th className="px-3 py-2 text-right">Rejected</th>
-                  <th className="px-3 py-2 text-right">Heap</th>
+                  <th className="px-3 py-2.5">Accounts</th>
+                  <th className="px-3 py-2.5">BPs</th>
+                  <th className="px-3 py-2.5 text-right">Gen + Val (ms)</th>
+                  <th className="px-3 py-2.5 text-right">Score (ms)</th>
+                  <th className="px-3 py-2.5 text-right">Throughput</th>
+                  <th className="px-3 py-2.5 text-right">P50 / P95 / P99 (ms)</th>
+                  <th className="px-3 py-2.5 text-right">Eligible Opps</th>
+                  <th className="px-3 py-2.5 text-right">Cross-BP Dups</th>
+                  <th className="px-3 py-2.5 text-right">Rejected</th>
+                  <th className="px-3 py-2.5 text-right">Heap</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#262626]">
                 {displayBenchmarks.map((r) => (
                   <tr key={`${r.accountCount}-${r.blueprintCount}`}>
-                    <td className="px-3 py-2 font-mono font-bold text-slate-900">
+                    <td className="px-3 py-2.5 font-mono font-bold text-white">
                       {r.accountCount.toLocaleString()}
                     </td>
-                    <td className="px-3 py-2 font-mono">{r.blueprintCount}</td>
-                    <td className="px-3 py-2 text-right font-mono">
+                    <td className="px-3 py-2.5 font-mono text-white/80">{r.blueprintCount}</td>
+                    <td className="px-3 py-2.5 text-right font-mono text-white/80">
                       {(r.dataGenMs + r.validationMs).toFixed(1)}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono font-semibold text-indigo-700">
+                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-purple-300">
                       {r.scoringMs.toFixed(1)}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono font-bold text-emerald-700">
+                    <td className="px-3 py-2.5 text-right font-mono font-bold text-[#ccf381]">
                       {r.throughputAccountsPerSec.toLocaleString()} acc/s
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-[11px]">
+                    <td className="px-3 py-2.5 text-right font-mono text-[11px] text-[#a1a1aa]">
                       {r.p50PerAccountMs} / {r.p95PerAccountMs} / {r.p99PerAccountMs}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono">
+                    <td className="px-3 py-2.5 text-right font-mono text-white">
                       {r.opportunityCount.toLocaleString()}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono">
+                    <td className="px-3 py-2.5 text-right font-mono text-white/80">
                       {r.duplicateSuppressedCount.toLocaleString()}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono">
+                    <td className="px-3 py-2.5 text-right font-mono text-rose-300">
                       {r.guardrailRejectedCount.toLocaleString()}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono">
+                    <td className="px-3 py-2.5 text-right font-mono text-[#a1a1aa]">
                       {r.heapUsedMb !== null ? `${r.heapUsedMb} MB` : 'Browser'}
                     </td>
                   </tr>
@@ -629,32 +623,31 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
             </table>
           </div>
 
-          <div className="mt-3 rounded-lg bg-slate-50 p-3 text-[11px] text-slate-600">
-            <strong>Optimization &amp; Limitations Disclosure:</strong> Pre-indexing orders, contracts, and interactions by account ID plus caching segment-blueprint cohorts eliminated O(N²) scans, cutting 12,000-account × 18-blueprint scoring to ~2.86s. These in-memory synthetic benchmarks do not claim production database I/O, ERP API latency, or multi-tenant concurrency readiness.
+          <div className="mt-3.5 rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3.5 text-[11px] text-[#a1a1aa]">
+            <strong className="text-white">Optimization &amp; Limitations Disclosure:</strong> Pre-indexing orders, contracts, and interactions by account ID plus caching segment-blueprint cohorts eliminated O(N²) scans, cutting 12,000-account × 18-blueprint scoring to ~2.86s. In-memory synthetic benchmarks do not measure DB I/O or multi-tenant API contention.
           </div>
         </div>
       )}
 
-      {/* 4. WEIGHT SENSITIVITY & GRAPH BUNDLE OPTIMIZER (PHASE 2 & 3) */}
+      {/* 4. WEIGHT SENSITIVITY & GRAPH BUNDLE OPTIMIZER */}
       {subTab === 'sensitivity' && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          {/* Weight Sensitivity */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-7">
+          <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-7">
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <SlidersHorizontal className="h-4 w-4 text-indigo-600" />
+              <h2 className="font-display flex items-center gap-2 text-sm font-bold text-white">
+                <SlidersHorizontal className="h-4 w-4 text-[#ccf381]" />
                 Scoring Weight Sensitivity Analyzer
               </h2>
               <button
                 type="button"
                 onClick={() => setTestWeights(policy.weights)}
-                className="text-xs font-semibold text-indigo-600 hover:underline"
+                className="text-xs font-semibold text-[#ccf381] hover:underline"
               >
                 Reset Weights
               </button>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 text-xs">
+            <div className="mt-3.5 grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
               {(
                 [
                   ['blueprintGap', 'Blueprint Gap (25)'],
@@ -665,10 +658,10 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                   ['marginSuitability', 'Margin (10)'],
                 ] as const
               ).map(([k, label]) => (
-                <div key={k} className="rounded-lg bg-slate-50 p-2">
+                <div key={k} className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-2.5">
                   <div className="flex justify-between text-[11px]">
-                    <span>{label}</span>
-                    <strong className="font-mono">{testWeights[k]}</strong>
+                    <span className="text-[#a1a1aa]">{label}</span>
+                    <strong className="font-mono text-[#ccf381]">{testWeights[k]}</strong>
                   </div>
                   <input
                     type="range"
@@ -682,45 +675,45 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                         [k]: Number(e.target.value),
                       }))
                     }
-                    className="mt-1 w-full accent-indigo-600"
+                    className="mt-1.5 w-full accent-[#ccf381]"
                   />
                 </div>
               ))}
             </div>
 
-            <div className="mt-4 max-h-72 overflow-y-auto">
+            <div className="mt-4 max-h-72 overflow-y-auto rounded-2xl border border-[#262626] bg-[#0a0a0a]">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-[11px] text-slate-500">
+                <thead className="border-b border-[#262626] bg-[#1a1a1a] text-[11px] text-[#a1a1aa]">
                   <tr>
-                    <th className="px-2 py-2">New Rank</th>
-                    <th className="px-2 py-2">Account / SKU</th>
-                    <th className="px-2 py-2 text-right">Default</th>
-                    <th className="px-2 py-2 text-right">Adjusted</th>
-                    <th className="px-2 py-2 text-right">Rank Shift</th>
+                    <th className="px-3 py-2">New Rank</th>
+                    <th className="px-3 py-2">Account / SKU</th>
+                    <th className="px-3 py-2 text-right">Default</th>
+                    <th className="px-3 py-2 text-right">Adjusted</th>
+                    <th className="px-3 py-2 text-right">Rank Shift</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#262626]">
                   {sensitivityRows.slice(0, 8).map((r) => (
                     <tr key={r.opp.id}>
-                      <td className="px-2 py-2 font-mono font-bold">#{r.newRank}</td>
-                      <td className="px-2 py-2">
-                        <div className="font-semibold text-slate-900">{r.accountName}</div>
-                        <div className="font-mono text-[10px] text-slate-500">
+                      <td className="px-3 py-2 font-mono font-bold text-white">#{r.newRank}</td>
+                      <td className="px-3 py-2">
+                        <div className="font-semibold text-white">{r.accountName}</div>
+                        <div className="font-mono text-[10px] text-[#a1a1aa]">
                           {r.opp.recommendedSku}
                         </div>
                       </td>
-                      <td className="px-2 py-2 text-right font-mono">{r.origScore}</td>
-                      <td className="px-2 py-2 text-right font-mono font-bold text-indigo-700">
+                      <td className="px-3 py-2 text-right font-mono text-white/80">{r.origScore}</td>
+                      <td className="px-3 py-2 text-right font-mono font-bold text-[#ccf381]">
                         {r.newScore}
                       </td>
-                      <td className="px-2 py-2 text-right font-mono">
+                      <td className="px-3 py-2 text-right font-mono">
                         <span
                           className={
                             r.rankDelta > 0
-                              ? 'text-emerald-700 font-bold'
+                              ? 'font-bold text-[#ccf381]'
                               : r.rankDelta < 0
-                                ? 'text-rose-600 font-bold'
-                                : 'text-slate-400'
+                                ? 'font-bold text-rose-400'
+                                : 'text-[#a1a1aa]'
                           }
                         >
                           {r.rankDelta > 0
@@ -737,24 +730,24 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
             </div>
           </div>
 
-          {/* Constraint-Aware Bundle Optimizer */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-5">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <Network className="h-4 w-4 text-indigo-600" />
+          {/* Bundle Optimizer */}
+          <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-5">
+            <h2 className="font-display flex items-center gap-2 text-sm font-bold text-white">
+              <Network className="h-4 w-4 text-[#ccf381]" />
               Constraint-Aware Solution Bundle Optimizer
             </h2>
-            <p className="mt-1 text-[11px] text-slate-500">
+            <p className="mt-1 text-[11px] text-[#a1a1aa]">
               Selects compliant SKU + service combinations maximizing completeness &amp; margin within budget.
             </p>
 
-            <div className="mt-3 flex flex-col gap-2 text-xs">
+            <div className="mt-3.5 flex flex-col gap-2.5 text-xs">
               <select
                 value={optAccountId}
                 onChange={(e) => setOptAccountId(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-medium"
+                className="rounded-xl border border-[#262626] bg-[#0a0a0a] px-3 py-2 font-medium text-white"
               >
                 {accounts.map((a) => (
-                  <option key={a.id} value={a.id}>
+                  <option key={a.id} value={a.id} className="bg-[#121212]">
                     {a.name} ({a.segment})
                   </option>
                 ))}
@@ -762,18 +755,18 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
               <select
                 value={optBpId}
                 onChange={(e) => setOptBpId(e.target.value)}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-medium"
+                className="rounded-xl border border-[#262626] bg-[#0a0a0a] px-3 py-2 font-medium text-white"
               >
                 {blueprints.map((b) => (
-                  <option key={b.id} value={b.id}>
+                  <option key={b.id} value={b.id} className="bg-[#121212]">
                     {b.id}: {b.name}
                   </option>
                 ))}
               </select>
               <div>
                 <div className="flex justify-between text-[11px]">
-                  <span>Customer Budget Cap</span>
-                  <strong className="font-mono">{formatInr(optBudgetInr)}</strong>
+                  <span className="text-[#a1a1aa]">Customer Budget Cap</span>
+                  <strong className="font-mono text-[#ccf381]">{formatInr(optBudgetInr)}</strong>
                 </div>
                 <input
                   type="range"
@@ -782,13 +775,13 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                   step={50000}
                   value={optBudgetInr}
                   onChange={(e) => setOptBudgetInr(Number(e.target.value))}
-                  className="mt-1 w-full accent-indigo-600"
+                  className="mt-1.5 w-full accent-[#ccf381]"
                 />
               </div>
             </div>
 
-            <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 text-xs">
-              <div className="flex justify-between font-bold text-indigo-950">
+            <div className="mt-4 rounded-2xl border border-[#ccf381]/30 bg-[#ccf381]/10 p-3.5 text-xs">
+              <div className="flex justify-between font-bold text-[#ccf381]">
                 <span>
                   Completeness: {optimizerResult.completenessBeforePct}% →{' '}
                   {optimizerResult.completenessAfterPct}%
@@ -797,11 +790,11 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                   Margin {formatPct(optimizerResult.blendedMarginPct)}
                 </span>
               </div>
-              <div className="mt-1 font-mono text-[11px] text-slate-700">
+              <div className="mt-1 font-mono text-[11px] text-white">
                 One-Time {formatInr(optimizerResult.oneTimeInr)} + ARR{' '}
                 {formatInr(optimizerResult.arrInr)}
               </div>
-              <ul className="mt-2 flex flex-col gap-1 text-[11px] text-slate-700">
+              <ul className="mt-2 flex flex-col gap-1 text-[11px] text-white/80">
                 {optimizerResult.rationale.map((r, i) => (
                   <li key={i}>• {r}</li>
                 ))}
@@ -811,29 +804,28 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
         </div>
       )}
 
-      {/* 5. LEAKAGE-SAFE EVALUATION & DATA LINEAGE (PHASE 1 & 9) */}
+      {/* 5. LEAKAGE-SAFE EVALUATION & DATA LINEAGE */}
       {subTab === 'evaluation' && (
         <div className="flex flex-col gap-4">
-          {/* Synthetic Evaluation Table */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
+          <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                  <ShieldAlert className="h-4 w-4 text-indigo-600" />
+                <h2 className="font-display flex items-center gap-2 text-sm font-bold text-white">
+                  <ShieldAlert className="h-4 w-4 text-[#ccf381]" />
                   Leakage-Safe Synthetic Evaluation ({evaluationSummary.trainCutoffIso} Cutoff)
                 </h2>
-                <p className="mt-0.5 text-[11px] text-slate-500">
+                <p className="mt-0.5 text-[11px] text-[#a1a1aa]">
                   {evaluationSummary.datasetLabel} · Prediction Unit: {evaluationSummary.predictionUnit} · Parent/Child Grouped: Yes · Future Orders Excluded: Yes
                 </p>
               </div>
-              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">
+              <span className="rounded-full bg-[#FF6B35]/20 px-3 py-0.5 text-[10px] font-bold text-orange-300">
                 SYNTHETIC VERIFICATION ONLY
               </span>
             </div>
 
-            <div className="mt-3 overflow-x-auto">
+            <div className="mt-3.5 overflow-x-auto rounded-2xl border border-[#262626] bg-[#0a0a0a]">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-[11px] text-slate-600">
+                <thead className="border-b border-[#262626] bg-[#1a1a1a] text-[11px] text-[#a1a1aa]">
                   <tr>
                     <th className="px-3 py-2">Ranking Method</th>
                     <th className="px-3 py-2 text-right">Precision@5</th>
@@ -844,26 +836,26 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                     <th className="px-3 py-2 text-right">Dup Rate</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#262626]">
                   {evaluationSummary.baselines.map((b) => (
                     <tr key={b.methodName}>
-                      <td className="px-3 py-2 font-bold text-slate-900">
+                      <td className="px-3 py-2.5 font-bold text-white">
                         {b.methodName}
                       </td>
-                      <td className="px-3 py-2 text-right font-mono">{b.precisionAt5}</td>
-                      <td className="px-3 py-2 text-right font-mono">{b.recallAt5}</td>
-                      <td className="px-3 py-2 text-right font-mono">{b.ndcgAt5}</td>
-                      <td className="px-3 py-2 text-right font-mono">{b.coveragePct}%</td>
+                      <td className="px-3 py-2.5 text-right font-mono text-white/90">{b.precisionAt5}</td>
+                      <td className="px-3 py-2.5 text-right font-mono text-white/90">{b.recallAt5}</td>
+                      <td className="px-3 py-2.5 text-right font-mono text-white/90">{b.ndcgAt5}</td>
+                      <td className="px-3 py-2.5 text-right font-mono text-white/90">{b.coveragePct}%</td>
                       <td
-                        className={`px-3 py-2 text-right font-mono font-bold ${
+                        className={`px-3 py-2.5 text-right font-mono font-bold ${
                           b.guardrailViolationRatePct > 0
-                            ? 'text-rose-600'
-                            : 'text-emerald-700'
+                            ? 'text-rose-400'
+                            : 'text-[#ccf381]'
                         }`}
                       >
                         {b.guardrailViolationRatePct}%
                       </td>
-                      <td className="px-3 py-2 text-right font-mono">
+                      <td className="px-3 py-2.5 text-right font-mono text-white/80">
                         {b.duplicateRatePct}%
                       </td>
                     </tr>
@@ -871,36 +863,35 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                 </tbody>
               </table>
             </div>
-            <ul className="mt-3 flex flex-col gap-1 text-[11px] text-slate-600">
+            <ul className="mt-3 flex flex-col gap-1 text-[11px] text-[#a1a1aa]">
               {evaluationSummary.adversarialNotes.map((n, i) => (
                 <li key={i}>• {n}</li>
               ))}
             </ul>
           </div>
 
-          {/* Data Cleaning & Validation Audit */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-6">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Database className="h-4 w-4 text-indigo-600" />
+            <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-6">
+              <h3 className="font-display flex items-center gap-2 text-sm font-bold text-white">
+                <Database className="h-4 w-4 text-[#ccf381]" />
                 Live Dataset Cleaning &amp; Normalization Report
               </h3>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                <div className="rounded-lg bg-emerald-50 p-2.5">
-                  <div className="text-[10px] text-emerald-700">Valid Orders</div>
-                  <div className="font-mono text-base font-bold text-emerald-950">
+              <div className="mt-3.5 grid grid-cols-3 gap-2.5 text-xs">
+                <div className="rounded-2xl border border-[#ccf381]/30 bg-[#ccf381]/10 p-3">
+                  <div className="text-[10px] text-[#ccf381]">Valid Orders</div>
+                  <div className="font-mono text-base font-bold text-white">
                     {validationReport.validOrdersCount}
                   </div>
                 </div>
-                <div className="rounded-lg bg-slate-50 p-2.5">
-                  <div className="text-[10px] text-slate-500">Dups Resolved</div>
-                  <div className="font-mono text-base font-bold text-slate-900">
+                <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3">
+                  <div className="text-[10px] text-[#a1a1aa]">Dups Resolved</div>
+                  <div className="font-mono text-base font-bold text-white">
                     {validationReport.duplicateOrdersResolvedCount}
                   </div>
                 </div>
-                <div className="rounded-lg bg-indigo-50 p-2.5">
-                  <div className="text-[10px] text-indigo-700">Quality Score</div>
-                  <div className="font-mono text-base font-bold text-indigo-950">
+                <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3">
+                  <div className="text-[10px] text-[#a1a1aa]">Quality Score</div>
+                  <div className="font-mono text-base font-bold text-[#ccf381]">
                     {validationReport.overallQualityScore}/100
                   </div>
                 </div>
@@ -909,51 +900,51 @@ export const DataLabView: React.FC<DataLabViewProps> = ({
                 {validationReport.issues.map((iss, idx) => (
                   <div
                     key={`${iss.recordId}-${idx}`}
-                    className="flex items-start gap-2 rounded-lg border border-slate-100 bg-slate-50/70 p-2"
+                    className="flex items-start gap-2 rounded-xl border border-[#262626] bg-[#0a0a0a] p-2.5"
                   >
-                    <span className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                    <span className="rounded bg-[#262626] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#ccf381]">
                       {iss.code}
                     </span>
-                    <span className="text-slate-700">{iss.message}</span>
+                    <span className="text-white/80">{iss.message}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-6">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Layers className="h-4 w-4 text-indigo-600" />
+            <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-6">
+              <h3 className="font-display flex items-center gap-2 text-sm font-bold text-white">
+                <Layers className="h-4 w-4 text-[#ccf381]" />
                 Traceable Cohort Ledger &amp; 6 Blueprints ({historicalRecords.length} Historical + {accounts.length} Active)
               </h3>
-              <p className="mt-1 text-[11px] text-slate-600">
-                Every Layer-2 peer attach statistic is derived deterministically from active peer accounts (excluding target &amp; future records) plus {historicalRecords.length} trailing-12M historical records. Total suppressed cross-division/blueprint duplicates: {suppressedDuplicates.length}.
+              <p className="mt-1 text-[11px] text-[#a1a1aa]">
+                Every Layer-2 peer attach statistic is derived deterministically from active peer accounts (excluding target &amp; future records) plus {historicalRecords.length} trailing-12M historical records. Suppressed duplicates: {suppressedDuplicates.length}.
               </p>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {blueprints.map((bp) => (
                   <div
                     key={bp.id}
-                    className="rounded-lg border border-slate-200 bg-slate-50/60 p-2.5 text-xs"
+                    className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3 text-xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono font-bold text-indigo-700">
+                      <span className="font-mono font-bold text-[#ccf381]">
                         {bp.id}
                       </span>
-                      <span className="text-[10px] text-slate-500">
+                      <span className="text-[10px] text-[#a1a1aa]">
                         {bp.slots.length} slots
                       </span>
                     </div>
-                    <div className="mt-1 font-semibold text-slate-900">{bp.name}</div>
+                    <div className="mt-1 font-semibold text-white">{bp.name}</div>
                   </div>
                 ))}
               </div>
-              <div className="mt-3 flex items-center gap-2 rounded-lg bg-emerald-50 p-2.5 text-[11px] text-emerald-900">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[#ccf381]/30 bg-[#ccf381]/10 p-3 text-[11px] text-[#ccf381]">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>
-                  12,000 accounts / 18 blueprints are explicitly marked as scale-design assumptions, benchmarked in-memory in the Scale Benchmarks tab.
+                  12,000 accounts / 18 blueprints are scale-design assumptions benchmarked in-memory in Scale Benchmarks.
                 </span>
               </div>
-              <div className="mt-2 flex items-center gap-2 rounded-lg bg-slate-100 p-2.5 text-[11px] text-slate-700">
-                <Cpu className="h-4 w-4 shrink-0 text-slate-600" />
+              <div className="mt-2 flex items-center gap-2 rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3 text-[11px] text-[#a1a1aa]">
+                <Cpu className="h-4 w-4 shrink-0 text-[#ccf381]" />
                 <span>
                   SKUs normalized: {validationReport.normalizedSkusCount} · USD→INR converted: {validationReport.currencyConvertedCount}
                 </span>

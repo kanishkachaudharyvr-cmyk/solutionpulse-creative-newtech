@@ -150,53 +150,57 @@ export const Account360: React.FC<Account360Props> = ({
   return (
     <section className="flex flex-col gap-4">
       {/* Account 360 Header Card */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5">
+      <div className="rounded-[28px] border border-[#262626] bg-gradient-to-b from-[#1a1a1a] to-[#121212] p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Building2 className="h-5 w-5 text-indigo-600" />
-              <h2 className="text-lg font-bold text-slate-900">{account.name}</h2>
-              <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+              <Building2 className="h-5 w-5 text-[#ccf381]" />
+              <h2 className="font-display text-lg font-bold text-white sm:text-xl">
+                {account.name}
+              </h2>
+              <span className="rounded-full bg-[#ccf381]/15 px-2.5 py-0.5 text-xs font-semibold text-[#ccf381]">
                 {account.segment}
               </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+              <span className="rounded-full border border-[#262626] bg-[#0a0a0a] px-2.5 py-0.5 text-xs font-medium text-[#a1a1aa]">
                 {account.industry}
               </span>
             </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#a1a1aa]">
               <span>ID: {account.id}</span>
               <span>Region: {account.region}</span>
-              <span>Captured Spend: {formatInr(account.annualSpendInr)}/yr</span>
+              <span className="text-white">
+                Captured Spend: {formatInr(account.annualSpendInr)}/yr
+              </span>
               <span className="inline-flex items-center gap-1">
-                <Database className="h-3.5 w-3.5 text-slate-400" />
-                {account.lineageSource} ({account.dataCompletenessPct}% complete · Synced{' '}
+                <Database className="h-3.5 w-3.5 text-[#ccf381]" />
+                {account.lineageSource} ({account.dataCompletenessPct}% · Synced{' '}
                 {selectedOpportunity.dataFreshnessDays}d ago)
               </span>
             </div>
 
             {/* Wallet-Share Integrity Indicator */}
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[11px]">
               {walletShareProxyPct !== null ? (
-                <span className="rounded-md border border-indigo-200 bg-indigo-50/70 px-2 py-0.5 font-medium text-indigo-900">
-                  Est. Wallet-Share Proxy: <strong>{walletShareProxyPct}%</strong> of{' '}
+                <span className="rounded-full border border-[#7928ca]/40 bg-[#7928ca]/15 px-3 py-1 font-medium text-purple-200">
+                  Est. Wallet-Share Proxy: <strong className="text-white">{walletShareProxyPct}%</strong> of{' '}
                   {formatInrCompact(account.estimatedItBudgetInr!)} ({account.estimatedItBudgetSource})
                 </span>
               ) : (
-                <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-600">
-                  Total IT spend denominator unavailable — tracking proxy KPIs (Captured Spend, Blueprint Completeness, ARR/Account)
+                <span className="rounded-full border border-[#262626] bg-[#0a0a0a] px-3 py-1 text-[#a1a1aa]">
+                  Total IT spend unavailable — tracking proxy KPIs (Captured Spend, Completeness, ARR/Account)
                 </span>
               )}
             </div>
 
             {/* Parent / Child Hierarchy Pills */}
             {(parentAccount || childAccounts.length > 0) && (
-              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
                 {parentAccount && (
                   <button
                     type="button"
                     onClick={() => onSelectAccount(parentAccount.id)}
-                    className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                    className="rounded-full border border-[#262626] bg-[#0a0a0a] px-3 py-1 text-[11px] font-medium text-white hover:border-[#ccf381]"
                   >
                     Parent Account: {parentAccount.name} →
                   </button>
@@ -206,7 +210,7 @@ export const Account360: React.FC<Account360Props> = ({
                     key={child.id}
                     type="button"
                     onClick={() => onSelectAccount(child.id)}
-                    className="rounded-md border border-indigo-200 bg-indigo-50/70 px-2 py-0.5 text-[11px] font-medium text-indigo-800 hover:bg-indigo-100"
+                    className="rounded-full border border-[#ccf381]/30 bg-[#ccf381]/10 px-3 py-1 text-[11px] font-medium text-[#ccf381] hover:bg-[#ccf381]/20"
                   >
                     Subsidiary: {child.name} →
                   </button>
@@ -219,7 +223,7 @@ export const Account360: React.FC<Account360Props> = ({
           <div className="flex flex-col items-end gap-1">
             <label
               htmlFor="account-360-select"
-              className="text-[11px] font-semibold text-slate-500"
+              className="text-[11px] font-semibold text-[#a1a1aa]"
             >
               Inspect Account 360 (15 Synthetic Accounts)
             </label>
@@ -227,10 +231,10 @@ export const Account360: React.FC<Account360Props> = ({
               id="account-360-select"
               value={account.id}
               onChange={(e) => onSelectAccount(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"
+              className="rounded-xl border border-[#262626] bg-[#0a0a0a] px-3 py-2 text-xs font-semibold text-white focus:border-[#ccf381] focus:outline-none"
             >
               {allAccounts.map((acc) => (
-                <option key={acc.id} value={acc.id}>
+                <option key={acc.id} value={acc.id} className="bg-[#121212] text-white">
                   {acc.name} ({acc.segment})
                 </option>
               ))}
@@ -238,24 +242,22 @@ export const Account360: React.FC<Account360Props> = ({
           </div>
         </div>
 
-        {/* Unknown Field Warning + Manual Verification Workflow */}
+        {/* Unknown Field Warning + Manual Verification */}
         {account.unknownFields.some((u) => !u.verified) && (
-          <div className="mt-3 rounded-lg border border-violet-200 bg-violet-50 p-3 text-xs text-violet-950">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 font-bold">
-                <HelpCircle className="h-4 w-4 text-violet-700" />
-                Unknown Data Field Detected — Not Treated as Missing Product
-              </div>
+          <div className="mt-4 rounded-2xl border border-[#7928ca]/50 bg-[#7928ca]/15 p-3.5 text-xs text-white">
+            <div className="flex items-center gap-1.5 font-bold text-[#ccf381]">
+              <HelpCircle className="h-4 w-4" />
+              Unknown Data Field Detected — Not Treated as Missing Product
             </div>
             {account.unknownFields
               .filter((uf) => !uf.verified)
               .map((uf) => (
                 <div
                   key={uf.field}
-                  className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-violet-900"
+                  className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/85"
                 >
                   <span>
-                    <code className="rounded bg-violet-100 px-1 font-semibold">
+                    <code className="rounded bg-[#262626] px-1.5 py-0.5 font-semibold text-[#ccf381]">
                       {uf.field}
                     </code>{' '}
                     ({uf.blueprintId} · {uf.slotId}): {uf.reason}
@@ -263,7 +265,7 @@ export const Account360: React.FC<Account360Props> = ({
                   <button
                     type="button"
                     onClick={() => onVerifyUnknownField(account.id, uf.field)}
-                    className="rounded-md border border-violet-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-violet-900 hover:bg-violet-100"
+                    className="rounded-full border border-[#ccf381]/40 bg-[#ccf381] px-3 py-1 text-[11px] font-bold text-black hover:scale-105"
                   >
                     Mark Rep-Verified (Confirmed Missing)
                   </button>
@@ -272,45 +274,45 @@ export const Account360: React.FC<Account360Props> = ({
           </div>
         )}
 
-        {/* Installed Base & Order Ledger Chips */}
-        <div className="mt-4 border-t border-slate-100 pt-3.5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        {/* Installed Base & Order Ledger */}
+        <div className="mt-4 border-t border-[#262626] pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-bold tracking-wider text-[#a1a1aa] uppercase">
               Verified Installed Base ({installed.validOrders.length} Valid Orders ·{' '}
               {installed.activeContractSkus.size + installed.expiringContractSkus.size}{' '}
               Contracts)
             </h3>
             {installed.flaggedOrders.length > 0 && (
-              <span className="rounded bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-                {installed.flaggedOrders.length} Flagged/Unverified Record Isolated
+              <span className="rounded-full bg-[#FF6B35]/20 px-2.5 py-0.5 text-[11px] font-semibold text-orange-300">
+                {installed.flaggedOrders.length} Flagged/Unverified Isolated
               </span>
             )}
           </div>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-wrap gap-2">
             {Array.from(installed.validInstalledSkus).map((skuCode) => {
               const p = skuMap.get(skuCode);
               const isExpiring = installed.expiringContractSkus.has(skuCode);
               return (
                 <div
                   key={skuCode}
-                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
+                  className={`flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs ${
                     isExpiring
-                      ? 'border-amber-300 bg-amber-50 text-amber-900'
-                      : 'border-emerald-200 bg-emerald-50/70 text-emerald-900'
+                      ? 'border-[#FF6B35]/50 bg-[#FF6B35]/15 text-orange-200'
+                      : 'border-[#ccf381]/30 bg-[#ccf381]/10 text-[#ccf381]'
                   }`}
                 >
                   <CheckCircle2
                     className={`h-3.5 w-3.5 ${
-                      isExpiring ? 'text-amber-600' : 'text-emerald-600'
+                      isExpiring ? 'text-[#FF6B35]' : 'text-[#ccf381]'
                     }`}
                   />
                   <div>
-                    <span className="font-semibold">{p?.name ?? skuCode}</span>
-                    <span className="ml-1.5 font-mono text-[10px] opacity-75">
+                    <span className="font-semibold text-white">{p?.name ?? skuCode}</span>
+                    <span className="ml-1.5 font-mono text-[10px] opacity-80">
                       {skuCode}
                     </span>
                     {isExpiring && (
-                      <span className="ml-1.5 rounded bg-amber-200 px-1 py-0.5 text-[10px] font-bold">
+                      <span className="ml-1.5 rounded bg-[#FF6B35] px-1.5 py-0.5 text-[10px] font-bold text-black">
                         EXPIRING SOON
                       </span>
                     )}
@@ -321,48 +323,48 @@ export const Account360: React.FC<Account360Props> = ({
           </div>
         </div>
 
-        {/* Customer Interaction History (Phase 1) */}
-        <div className="mt-4 border-t border-slate-100 pt-3.5">
+        {/* Customer Interaction History */}
+        <div className="mt-4 border-t border-[#262626] pt-4">
           <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
-              <MessageSquare className="h-3.5 w-3.5 text-indigo-600" />
+            <h3 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#a1a1aa] uppercase">
+              <MessageSquare className="h-3.5 w-3.5 text-[#ccf381]" />
               Customer Interaction Signals ({accountInteractions.length})
             </h3>
           </div>
           {accountInteractions.length === 0 ? (
-            <p className="mt-1.5 text-[11px] text-slate-500">
+            <p className="mt-1.5 text-[11px] text-[#a1a1aa]">
               No recent CRM meetings, enquiries, or objections logged for this account.
             </p>
           ) : (
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {accountInteractions.map((intr) => (
                 <div
                   key={intr.id}
-                  className={`rounded-lg border p-2.5 text-xs ${
+                  className={`rounded-2xl border p-3 text-xs ${
                     intr.signalImpact === 'OBJECTION_HOLD'
-                      ? 'border-rose-200 bg-rose-50/60'
+                      ? 'border-rose-500/40 bg-rose-500/10'
                       : intr.signalImpact === 'BOOST'
-                        ? 'border-indigo-200 bg-indigo-50/40'
-                        : 'border-slate-200 bg-slate-50/60'
+                        ? 'border-[#ccf381]/40 bg-[#ccf381]/10'
+                        : 'border-[#262626] bg-[#0a0a0a]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
-                    <span className="uppercase text-slate-700">
+                    <span className="text-[#a1a1aa] uppercase">
                       {intr.type.replace('_', ' ')} · {intr.date}
                     </span>
                     <span
-                      className={`rounded px-1.5 py-0.5 ${
+                      className={`rounded-full px-2 py-0.5 ${
                         intr.signalImpact === 'OBJECTION_HOLD'
-                          ? 'bg-rose-200 text-rose-900'
+                          ? 'bg-rose-500 text-white'
                           : intr.signalImpact === 'BOOST'
-                            ? 'bg-indigo-100 text-indigo-800'
-                            : 'bg-slate-200 text-slate-700'
+                            ? 'bg-[#ccf381] text-black'
+                            : 'bg-[#262626] text-white/80'
                       }`}
                     >
                       {intr.signalImpact}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] leading-snug text-slate-700">
+                  <p className="mt-1 text-[11px] leading-snug text-white/90">
                     {intr.summary}
                   </p>
                 </div>
@@ -374,20 +376,20 @@ export const Account360: React.FC<Account360Props> = ({
 
       {/* Primary Blueprint Completeness & Constraint-Aware Graph Optimizer */}
       {primaryBlueprintEval && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5">
+        <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Layers className="h-4 w-4 text-indigo-600" />
-              <h3 className="text-sm font-bold text-slate-900">
+              <Layers className="h-4 w-4 text-[#ccf381]" />
+              <h3 className="font-display text-sm font-bold text-white">
                 Solution Blueprint: {primaryBlueprintEval.blueprint.id} —{' '}
                 {primaryBlueprintEval.blueprint.name}
               </h3>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-[#a1a1aa]">
                 Blueprint Completeness:
               </span>
-              <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-bold text-white">
+              <span className="rounded-full bg-white px-3 py-0.5 text-xs font-bold text-black">
                 {primaryBlueprintEval.completenessPct}% (
                 {primaryBlueprintEval.installedCount}/
                 {primaryBlueprintEval.blueprint.slots.length -
@@ -396,11 +398,11 @@ export const Account360: React.FC<Account360Props> = ({
               </span>
             </div>
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#a1a1aa]">
             {primaryBlueprintEval.blueprint.description}
           </p>
 
-          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {primaryBlueprintEval.slotEvaluations.map((ev) => {
               const slotProduct = skuMap.get(ev.slot.primarySku);
               const isPrimaryGap =
@@ -408,29 +410,29 @@ export const Account360: React.FC<Account360Props> = ({
               return (
                 <div
                   key={ev.slot.slotId}
-                  className={`rounded-xl border p-3 ${
+                  className={`rounded-2xl border p-3.5 ${
                     ev.state === 'INSTALLED'
-                      ? 'border-emerald-200 bg-emerald-50/50'
+                      ? 'border-[#ccf381]/30 bg-[#ccf381]/10'
                       : ev.state === 'UNKNOWN_DATA'
-                        ? 'border-violet-200 bg-violet-50/60'
+                        ? 'border-[#7928ca]/40 bg-[#7928ca]/15'
                         : isPrimaryGap
-                          ? 'border-indigo-400 bg-indigo-50/60 ring-1 ring-indigo-300'
-                          : 'border-amber-200 bg-amber-50/40'
+                          ? 'border-[#ccf381] bg-[#1d1d1d] ring-1 ring-[#ccf381]/40'
+                          : 'border-[#FF6B35]/40 bg-[#FF6B35]/10'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    <span className="text-[10px] font-bold tracking-wider text-[#a1a1aa] uppercase">
                       {ev.slot.role}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         ev.state === 'INSTALLED'
-                          ? 'bg-emerald-100 text-emerald-800'
+                          ? 'bg-[#ccf381]/20 text-[#ccf381]'
                           : ev.state === 'UNKNOWN_DATA'
-                            ? 'bg-violet-100 text-violet-800'
+                            ? 'bg-[#7928ca] text-white'
                             : isPrimaryGap
-                              ? 'bg-indigo-600 text-white'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-[#ccf381] text-black'
+                              : 'bg-[#FF6B35] text-black'
                       }`}
                     >
                       {ev.state === 'INSTALLED'
@@ -442,13 +444,13 @@ export const Account360: React.FC<Account360Props> = ({
                             : 'Eligible Gap'}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-xs font-bold text-slate-900">
+                  <div className="mt-2 text-xs font-bold text-white">
                     {ev.slot.label}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-600">
+                  <div className="mt-0.5 text-[11px] text-white/75">
                     {slotProduct?.name ?? ev.slot.primarySku}
                   </div>
-                  <div className="mt-1.5 font-mono text-[10px] text-slate-500">
+                  <div className="mt-1.5 font-mono text-[10px] text-[#a1a1aa]">
                     {ev.state === 'INSTALLED'
                       ? `SKU: ${ev.installedSku} (${ev.installedSource})`
                       : ev.state === 'UNKNOWN_DATA'
@@ -461,24 +463,24 @@ export const Account360: React.FC<Account360Props> = ({
           </div>
 
           {optimizedBundle && optimizedBundle.selectedSkus.length > 0 && (
-            <div className="mt-3 rounded-lg border border-indigo-200 bg-indigo-50/50 p-3 text-xs">
+            <div className="mt-3.5 rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 font-bold text-indigo-950">
-                  <Network className="h-4 w-4 text-indigo-600" />
+                <div className="flex items-center gap-1.5 font-bold text-[#ccf381]">
+                  <Network className="h-4 w-4" />
                   Graph-Optimized Compliant Bundle ({optimizedBundle.completenessBeforePct}% →{' '}
                   {optimizedBundle.completenessAfterPct}% completeness)
                 </div>
-                <div className="font-mono text-[11px] font-bold text-indigo-900">
+                <div className="font-mono text-[11px] font-bold text-white">
                   1-Time {formatInrCompact(optimizedBundle.oneTimeInr)} + ARR{' '}
                   {formatInrCompact(optimizedBundle.arrInr)} · Margin{' '}
                   {formatPct(optimizedBundle.blendedMarginPct)}
                 </div>
               </div>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <div className="mt-2 flex flex-wrap gap-1.5">
                 {optimizedBundle.selectedSkus.map((p) => (
                   <span
                     key={p.sku}
-                    className="rounded border border-indigo-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-slate-800"
+                    className="rounded-full border border-[#262626] bg-[#1a1a1a] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-white"
                   >
                     {p.sku} ({p.marginPct}%)
                   </span>
@@ -489,58 +491,60 @@ export const Account360: React.FC<Account360Props> = ({
         </div>
       )}
 
-      {/* Explainable Opportunity Recommendation, Guardrails & Full Lifecycle Controls */}
+      {/* Explainable Opportunity Recommendation, Guardrails & Lifecycle */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left 7 cols */}
-        <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-5 lg:col-span-7">
+        <div className="flex flex-col gap-4 rounded-[28px] border border-[#262626] bg-gradient-to-b from-[#1a1a1a] to-[#121212] p-5 sm:p-6 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-xs font-bold text-amber-300">
+                <span className="rounded-full bg-[#ccf381] px-2.5 py-0.5 font-mono text-xs font-bold text-black">
                   {selectedOpportunity.id}
                 </span>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                <span className="rounded-full border border-[#262626] bg-[#0a0a0a] px-2.5 py-0.5 text-[11px] font-semibold text-white/80">
                   {selectedOpportunity.category.replace('_', ' ')}
                 </span>
                 {selectedOpportunity.supportingBlueprintIds.length > 1 && (
-                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800">
+                  <span className="rounded-full bg-[#7928ca]/30 px-2.5 py-0.5 text-[10px] font-semibold text-purple-200">
                     Supports {selectedOpportunity.supportingBlueprintIds.join(' + ')}
                   </span>
                 )}
               </div>
-              <h3 className="mt-1.5 text-base font-bold text-slate-900">
+              <h3 className="font-display mt-2 text-base font-bold text-white sm:text-lg">
                 Recommended: {recProduct?.name ?? selectedOpportunity.recommendedSku}
               </h3>
-              <p className="text-xs text-slate-500">
-                SKU <span className="font-mono">{selectedOpportunity.recommendedSku}</span> ·{' '}
-                {recProduct?.division} · Canonical Key:{' '}
+              <p className="text-xs text-[#a1a1aa]">
+                SKU <span className="font-mono text-white">{selectedOpportunity.recommendedSku}</span> ·{' '}
+                {recProduct?.division} · Key:{' '}
                 <span className="font-mono">{selectedOpportunity.canonicalKey}</span>
               </p>
             </div>
 
             <div className="text-right">
-              <div className="text-[11px] font-medium text-slate-500">
+              <div className="text-[11px] font-medium text-[#a1a1aa]">
                 Prioritisation Score
               </div>
               <div
-                className={`text-2xl font-extrabold ${
-                  isInsufficient ? 'text-violet-700' : 'text-slate-900'
+                className={`font-display text-3xl font-bold ${
+                  isInsufficient
+                    ? 'text-violet-400'
+                    : 'bg-gradient-to-br from-[#7928ca] to-[#ff0080] bg-clip-text text-transparent'
                 }`}
               >
                 {isInsufficient ? 'N/A' : `${selectedOpportunity.score}/100`}
               </div>
-              <div className="text-[10px] font-semibold text-slate-500">
+              <div className="text-[10px] font-semibold text-[#a1a1aa]">
                 Confidence: {selectedOpportunity.confidence}
               </div>
             </div>
           </div>
 
           {isInsufficient ? (
-            <div className="rounded-lg border border-violet-200 bg-violet-50 p-3 text-xs text-violet-900">
-              <div className="font-bold">
+            <div className="rounded-2xl border border-[#7928ca]/50 bg-[#7928ca]/15 p-3.5 text-xs text-white">
+              <div className="font-bold text-purple-200">
                 Insufficient Data State (Cohort Support Below Minimum)
               </div>
-              <p className="mt-1 text-[11px] text-violet-800">
+              <p className="mt-1 text-[11px] text-white/80">
                 Observed peer cohort size is {selectedOpportunity.peerEvidence.cohortSize}{' '}
                 (&lt; minimum {policy.minCohortSupport}). Bayesian smoothed attach is{' '}
                 {selectedOpportunity.peerEvidence.attachRatePct}% under Beta(
@@ -549,58 +553,65 @@ export const Account360: React.FC<Account360Props> = ({
               </p>
             </div>
           ) : (
-            <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-3">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+            <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-white">
                 <span>Transparent Weighted Score Decomposition</span>
-                <span className="text-[10px] font-normal text-slate-500">
+                <span className="text-[10px] font-normal text-[#a1a1aa]">
                   Ranking score only — not a calibrated purchase probability
                 </span>
               </div>
-              <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {[
                   {
                     label: 'Blueprint Gap',
                     val: selectedOpportunity.scoreBreakdown.blueprintGap,
                     max: policy.weights.blueprintGap,
+                    color: '#ccf381',
                   },
                   {
                     label: 'Bayesian Peer Attach',
                     val: selectedOpportunity.scoreBreakdown.peerCohortAttach,
                     max: policy.weights.peerCohortAttach,
+                    color: '#61DAFB',
                   },
                   {
                     label: 'Purchase Recency',
                     val: selectedOpportunity.scoreBreakdown.purchaseRecency,
                     max: policy.weights.purchaseRecency,
+                    color: '#FF6B35',
                   },
                   {
                     label: 'Renewal Proximity',
                     val: selectedOpportunity.scoreBreakdown.renewalProximity,
                     max: policy.weights.renewalProximity,
+                    color: '#7928ca',
                   },
                   {
                     label: 'Segment Relevance',
                     val: selectedOpportunity.scoreBreakdown.segmentRelevance,
                     max: policy.weights.segmentRelevance,
+                    color: '#ccf381',
                   },
                   {
                     label: 'Margin Suitability',
                     val: selectedOpportunity.scoreBreakdown.marginSuitability,
                     max: policy.weights.marginSuitability,
+                    color: '#06B6D4',
                   },
                 ].map((bar) => (
                   <div key={bar.label}>
                     <div className="flex justify-between text-[11px]">
-                      <span className="text-slate-600">{bar.label}</span>
-                      <span className="font-mono font-semibold text-slate-900">
+                      <span className="text-[#a1a1aa]">{bar.label}</span>
+                      <span className="font-mono font-semibold text-white">
                         {bar.val}/{bar.max}
                       </span>
                     </div>
-                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
                       <div
-                        className="h-full rounded-full bg-indigo-600"
+                        className="h-full rounded-full"
                         style={{
                           width: `${Math.min(100, (bar.val / Math.max(1, bar.max)) * 100)}%`,
+                          backgroundColor: bar.color,
                         }}
                       />
                     </div>
@@ -608,49 +619,49 @@ export const Account360: React.FC<Account360Props> = ({
                 ))}
               </div>
               {(selectedOpportunity.scoreBreakdown.interactionSignal ?? 0) > 0 && (
-                <div className="mt-2 text-[11px] font-semibold text-indigo-700">
-                  +{selectedOpportunity.scoreBreakdown.interactionSignal} pts Customer Interaction Boost (Meeting / Demo / Stated Requirement)
+                <div className="mt-2.5 text-[11px] font-semibold text-[#ccf381]">
+                  +{selectedOpportunity.scoreBreakdown.interactionSignal} pts Customer Interaction Boost (Meeting / Demo / Requirement)
                 </div>
               )}
             </div>
           )}
 
           {/* Bayesian Peer Evidence & Traceability */}
-          <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs">
-            <div className="flex items-center justify-between font-bold text-slate-800">
+          <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3.5 text-xs">
+            <div className="flex items-center justify-between font-bold text-white">
               <span>
                 Traceable Peer Evidence ({selectedOpportunity.peerEvidence.evidenceWindow})
               </span>
-              <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-700">
+              <span className="rounded-full bg-[#262626] px-2.5 py-0.5 font-mono text-[10px] text-[#ccf381]">
                 Strength: {selectedOpportunity.peerEvidence.evidenceStrength}
               </span>
             </div>
-            <p className="mt-1 text-slate-600">
+            <p className="mt-1.5 text-white/80">
               Observed{' '}
-              <strong className="text-slate-900">
+              <strong className="text-white">
                 {selectedOpportunity.peerEvidence.attachCount} of{' '}
                 {selectedOpportunity.peerEvidence.cohortSize}
               </strong>{' '}
               ({selectedOpportunity.peerEvidence.rawAttachRatePct}% raw) comparable accounts (
               {selectedOpportunity.peerEvidence.cohortLabel}).{' '}
-              <strong>
+              <strong className="text-[#ccf381]">
                 Bayesian Smoothed: {selectedOpportunity.peerEvidence.attachRatePct}%
               </strong>{' '}
               [Beta({selectedOpportunity.peerEvidence.priorAlpha},
               {selectedOpportunity.peerEvidence.priorBeta}) prior].
             </p>
-            <div className="mt-1.5 font-mono text-[10px] text-slate-500">
+            <div className="mt-1.5 font-mono text-[10px] text-[#a1a1aa]">
               Traceable peer IDs:{' '}
               {selectedOpportunity.peerEvidence.sourceRecordIds.slice(0, 6).join(', ')}
               {selectedOpportunity.peerEvidence.sourceRecordIds.length > 6
                 ? ` (+${selectedOpportunity.peerEvidence.sourceRecordIds.length - 6} more)`
                 : ''}
             </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
               {selectedOpportunity.reasonCodes.map((code) => (
                 <span
                   key={code}
-                  className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700"
+                  className="rounded-full border border-[#262626] bg-[#1a1a1a] px-2.5 py-0.5 text-[10px] font-semibold text-white/85"
                 >
                   {REASON_LABELS[code] ?? code}
                 </span>
@@ -659,17 +670,17 @@ export const Account360: React.FC<Account360Props> = ({
           </div>
 
           {/* Interactive Eligible Add-On Toggle */}
-          <div className="rounded-lg border border-indigo-200 bg-indigo-50/40 p-3">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-950">
-              <PlusCircle className="h-4 w-4 text-indigo-600" />
+          <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#ccf381]">
+              <PlusCircle className="h-4 w-4" />
               Toggle Eligible Add-Ons &amp; Annuity Attachments (Live Recalculation)
             </div>
             {selectedOpportunity.eligibleAddOnSkus.length === 0 ? (
-              <p className="mt-1.5 text-[11px] text-slate-500">
+              <p className="mt-1.5 text-[11px] text-[#a1a1aa]">
                 No additional optional add-ons configured for this blueprint slot.
               </p>
             ) : (
-              <div className="mt-2 flex flex-col gap-2">
+              <div className="mt-2.5 flex flex-col gap-2">
                 {selectedOpportunity.eligibleAddOnSkus.map((addSku) => {
                   const prod = skuMap.get(addSku);
                   if (!prod) return null;
@@ -678,10 +689,10 @@ export const Account360: React.FC<Account360Props> = ({
                   return (
                     <label
                       key={addSku}
-                      className={`flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-xs transition ${
+                      className={`flex cursor-pointer items-center justify-between rounded-2xl border px-3.5 py-2.5 text-xs transition ${
                         checked
-                          ? 'border-indigo-500 bg-white shadow-2xs'
-                          : 'border-slate-200 bg-white/70 hover:bg-white'
+                          ? 'border-[#ccf381] bg-[#1a1a1a]'
+                          : 'border-[#262626] bg-[#121212] hover:border-[#404040]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
@@ -691,19 +702,19 @@ export const Account360: React.FC<Account360Props> = ({
                           onChange={() =>
                             onToggleAddOn(selectedOpportunity.id, addSku)
                           }
-                          className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                          className="h-4 w-4 rounded border-[#404040] accent-[#ccf381]"
                         />
                         <div>
-                          <div className="font-semibold text-slate-900">
+                          <div className="font-semibold text-white">
                             {prod.name}
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-[#a1a1aa]">
                             {prod.sku} · {prod.isRecurring ? 'Annual ARR/AMC' : 'One-Time'} · Margin{' '}
                             {prod.marginPct.toFixed(1)}%
                           </div>
                         </div>
                       </div>
-                      <div className="text-right font-mono text-xs font-bold text-slate-900">
+                      <div className="text-right font-mono text-xs font-bold text-[#ccf381]">
                         {formatInr(prod.unitPriceInr)}
                       </div>
                     </label>
@@ -717,80 +728,80 @@ export const Account360: React.FC<Account360Props> = ({
         {/* Right 5 cols: Hard Guardrails, Lifecycle Economics & Closed-Revenue Controls */}
         <div className="flex flex-col gap-4 lg:col-span-5">
           {/* Layer 1 Guardrails */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
+          <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-4 sm:p-5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <ShieldCheck
                   className={`h-4 w-4 ${
                     selectedOpportunity.guardrailPassed
-                      ? 'text-emerald-600'
-                      : 'text-rose-600'
+                      ? 'text-[#ccf381]'
+                      : 'text-rose-400'
                   }`}
                 />
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                <h4 className="text-xs font-bold tracking-wider text-white uppercase">
                   Layer 1 Hard Guardrails (6 Checks)
                 </h4>
               </div>
               <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                   selectedOpportunity.guardrailPassed
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-rose-100 text-rose-800'
+                    ? 'bg-[#ccf381] text-black'
+                    : 'bg-rose-500 text-white'
                 }`}
               >
                 {selectedOpportunity.guardrailPassed ? 'ALL PASSED' : 'HARD BLOCK'}
               </span>
             </div>
 
-            <div className="mt-2.5 flex flex-col gap-1.5">
+            <div className="mt-3 flex flex-col gap-2">
               {selectedOpportunity.guardrails.map((gr) => (
                 <div
                   key={gr.id}
-                  className={`flex items-start gap-2 rounded-lg border p-2 text-xs ${
+                  className={`flex items-start gap-2 rounded-2xl border p-2.5 text-xs ${
                     gr.passed
-                      ? 'border-emerald-100 bg-emerald-50/40'
-                      : 'border-rose-200 bg-rose-50'
+                      ? 'border-[#262626] bg-[#0a0a0a]'
+                      : 'border-rose-500/40 bg-rose-500/10'
                   }`}
                 >
                   {gr.passed ? (
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ccf381]" />
                   ) : (
-                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
                   )}
                   <div>
-                    <div className="font-semibold text-slate-900">{gr.label}</div>
-                    <div className="text-[11px] text-slate-600">{gr.detail}</div>
+                    <div className="font-semibold text-white">{gr.label}</div>
+                    <div className="text-[11px] text-[#a1a1aa]">{gr.detail}</div>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Forecast vs Quoted vs Realized & Lifecycle Actions */}
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-            <h4 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
-              <Users className="h-4 w-4 text-indigo-600" />
+          {/* Revenue Lifecycle & Closed-Revenue Controls */}
+          <div className="rounded-[28px] border border-[#262626] bg-gradient-to-b from-[#1a1a1a] to-[#121212] p-4 sm:p-5">
+            <h4 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-white uppercase">
+              <Users className="h-4 w-4 text-[#ccf381]" />
               Revenue Lifecycle &amp; Deterministic Routing
             </h4>
 
             <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-lg bg-slate-50 p-2.5">
-                <div className="text-[11px] text-slate-500">Forecast One-Time</div>
-                <div className="mt-0.5 text-sm font-bold text-slate-900">
+              <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3">
+                <div className="text-[11px] text-[#a1a1aa]">Forecast One-Time</div>
+                <div className="mt-0.5 font-mono text-sm font-bold text-white">
                   {formatInr(quote.oneTimeRevenueInr)}
                 </div>
               </div>
-              <div className="rounded-lg bg-emerald-50 p-2.5">
-                <div className="text-[11px] text-emerald-700">
+              <div className="rounded-2xl border border-[#ccf381]/30 bg-[#ccf381]/10 p-3">
+                <div className="text-[11px] text-[#ccf381]">
                   Forecast ARR / AMC
                 </div>
-                <div className="mt-0.5 text-sm font-bold text-emerald-900">
+                <div className="mt-0.5 font-mono text-sm font-bold text-[#ccf381]">
                   {formatInr(quote.recurringArrInr)}
                 </div>
               </div>
-              <div className="rounded-lg bg-indigo-50/70 p-2.5">
-                <div className="text-[11px] text-indigo-700">Quoted Value</div>
-                <div className="mt-0.5 text-sm font-bold text-indigo-950">
+              <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3">
+                <div className="text-[11px] text-[#a1a1aa]">Quoted Value</div>
+                <div className="mt-0.5 font-mono text-sm font-bold text-purple-300">
                   {selectedOpportunity.quotedOneTimeInr !== undefined
                     ? formatInr(
                         (selectedOpportunity.quotedOneTimeInr ?? 0) +
@@ -799,9 +810,9 @@ export const Account360: React.FC<Account360Props> = ({
                     : 'Not Quoted Yet'}
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-900 p-2.5 text-white">
-                <div className="text-[11px] text-slate-300">Invoice Realized</div>
-                <div className="mt-0.5 text-sm font-bold text-amber-300">
+              <div className="rounded-2xl bg-white p-3 text-black">
+                <div className="text-[11px] font-semibold text-black/60">Invoice Realized</div>
+                <div className="mt-0.5 font-mono text-sm font-bold text-black">
                   {selectedOpportunity.invoiceRef
                     ? formatInr(
                         selectedOpportunity.realizedOneTimeInr +
@@ -812,38 +823,38 @@ export const Account360: React.FC<Account360Props> = ({
               </div>
             </div>
 
-            {/* Ownership & 70/30 Split */}
-            <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3 text-xs">
+            {/* Ownership & Credit Split */}
+            <div className="mt-3 rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-800">
+                <span className="text-[#a1a1aa]">
                   Lead ({policy.leadSplitPct}%)
                 </span>
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-white">
                   {leadOwner?.name ?? selectedOpportunity.leadOwnerId} ·{' '}
                   {formatInr(quote.leadOwnerCreditInr)}
                 </span>
               </div>
               <div className="mt-1 flex items-center justify-between">
-                <span className="font-semibold text-slate-800">
+                <span className="text-[#a1a1aa]">
                   Specialist ({policy.collaboratorSplitPct}%)
                 </span>
-                <span className="font-semibold text-slate-900">
+                <span className="font-semibold text-white">
                   {collaborator?.name ?? selectedOpportunity.collaboratorId} ·{' '}
                   {formatInr(quote.collaboratorCreditInr)}
                 </span>
               </div>
-              <div className="mt-1.5 text-[10px] text-slate-500">
-                Blended Margin: <strong>{formatPct(quote.blendedMarginPct)}</strong> · Proposed demo split policy
+              <div className="mt-1.5 text-[10px] text-[#a1a1aa]">
+                Blended Margin: <strong className="text-[#ccf381]">{formatPct(quote.blendedMarginPct)}</strong> · Proposed demo split policy
               </div>
             </div>
 
             {selectedOpportunity.slaBreached && (
-              <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+              <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[#FF6B35]/50 bg-[#FF6B35]/15 p-3 text-xs text-orange-200">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[#FF6B35]" />
                 <span>
                   SLA breached ({selectedOpportunity.slaElapsedHours}h &gt;{' '}
                   {selectedOpportunity.slaLimitHours}h) — reassigned to{' '}
-                  <strong>{leadOwner?.name}</strong>.
+                  <strong className="text-white">{leadOwner?.name}</strong>.
                 </span>
               </div>
             )}
@@ -854,10 +865,10 @@ export const Account360: React.FC<Account360Props> = ({
                 type="button"
                 disabled={!canAccept}
                 onClick={() => onAcceptOpportunity(selectedOpportunity.id)}
-                className={`flex-1 rounded-lg px-3 py-2 text-xs font-bold transition ${
+                className={`flex-1 rounded-full px-4 py-2.5 text-xs font-bold transition ${
                   canAccept
-                    ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                    : 'cursor-not-allowed bg-slate-100 text-slate-400'
+                    ? 'bg-[#ccf381] text-black hover:scale-105'
+                    : 'cursor-not-allowed bg-[#262626] text-[#a1a1aa]'
                 }`}
               >
                 {canAccept
@@ -869,10 +880,10 @@ export const Account360: React.FC<Account360Props> = ({
                 type="button"
                 disabled={!canQuote}
                 onClick={onOpenQuoteDrawer}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition ${
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold transition ${
                   canQuote
-                    ? 'bg-slate-900 text-amber-300 hover:bg-slate-800'
-                    : 'cursor-not-allowed bg-slate-100 text-slate-400'
+                    ? 'bg-white text-black hover:bg-[#ccf381]'
+                    : 'cursor-not-allowed bg-[#262626] text-[#a1a1aa]'
                 }`}
               >
                 <FileText className="h-3.5 w-3.5" />
@@ -884,12 +895,12 @@ export const Account360: React.FC<Account360Props> = ({
               </button>
             </div>
 
-            {/* Closed-Revenue Lifecycle Progression (Phase 4) */}
+            {/* Closed-Revenue Lifecycle Progression */}
             {(selectedOpportunity.status === 'QUOTED' ||
               selectedOpportunity.status === 'NEGOTIATION' ||
               selectedOpportunity.status === 'WON') && (
-              <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-                <div className="font-bold text-slate-800">
+              <div className="mt-3 rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3 text-xs">
+                <div className="font-bold text-white">
                   Closed-Revenue Lifecycle Progression
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -897,7 +908,7 @@ export const Account360: React.FC<Account360Props> = ({
                     <button
                       type="button"
                       onClick={() => onMoveToNegotiation(selectedOpportunity.id)}
-                      className="rounded-md border border-teal-300 bg-teal-50 px-2.5 py-1.5 text-[11px] font-bold text-teal-900 hover:bg-teal-100"
+                      className="rounded-full border border-teal-400/40 bg-teal-500/15 px-3 py-1.5 text-[11px] font-bold text-teal-200 hover:bg-teal-500/25"
                     >
                       Move to Negotiation
                     </button>
@@ -910,14 +921,14 @@ export const Account360: React.FC<Account360Props> = ({
                         onClick={() =>
                           onCloseOpportunity(selectedOpportunity.id, 'WON')
                         }
-                        className="rounded-md bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+                        className="rounded-full bg-[#ccf381] px-3 py-1.5 text-[11px] font-bold text-black hover:scale-105"
                       >
                         Mark Closed-WON
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowLossPrompt((v) => !v)}
-                        className="rounded-md border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-[11px] font-bold text-rose-800 hover:bg-rose-100"
+                        className="rounded-full border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-[11px] font-bold text-rose-300 hover:bg-rose-500/25"
                       >
                         Mark LOST
                       </button>
@@ -928,13 +939,13 @@ export const Account360: React.FC<Account360Props> = ({
                       <button
                         type="button"
                         onClick={() => onRecordInvoice(selectedOpportunity.id)}
-                        className="rounded-md bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-amber-300 hover:bg-slate-800"
+                        className="rounded-full bg-gradient-to-r from-[#FF6B35] to-[#F7931E] px-3.5 py-1.5 text-[11px] font-bold text-black hover:scale-105"
                       >
                         Record ERP Invoice Settlement (Realize Revenue)
                       </button>
                     )}
                   {selectedOpportunity.invoiceRef && (
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#ccf381]">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Settled via {selectedOpportunity.invoiceRef} (
                       {formatPct(selectedOpportunity.realizedGrossMarginPct ?? 0)}{' '}
@@ -949,7 +960,7 @@ export const Account360: React.FC<Account360Props> = ({
                       type="text"
                       value={lossReasonInput}
                       onChange={(e) => setLossReasonInput(e.target.value)}
-                      className="flex-1 rounded border border-slate-300 px-2 py-1 text-[11px]"
+                      className="flex-1 rounded-xl border border-[#262626] bg-[#121212] px-2.5 py-1 text-[11px] text-white"
                       placeholder="Loss reason..."
                     />
                     <button
@@ -962,7 +973,7 @@ export const Account360: React.FC<Account360Props> = ({
                         );
                         setShowLossPrompt(false);
                       }}
-                      className="inline-flex items-center gap-1 rounded bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                      className="inline-flex items-center gap-1 rounded-full bg-rose-600 px-3 py-1 text-[11px] font-bold text-white"
                     >
                       <XCircle className="h-3 w-3" />
                       Confirm Lost

@@ -113,24 +113,24 @@ export const PilotGovernanceView: React.FC<PilotGovernanceViewProps> = ({
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Interactive 6-Month Controlled Pilot Decision Dashboard (Phase 10) */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Interactive 6-Month Controlled Pilot Decision Dashboard */}
+      <div className="rounded-[28px] border border-[#262626] bg-gradient-to-b from-[#1a1a1a] to-[#121212] p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-indigo-600" />
-              <h2 className="text-base font-bold text-slate-900">
+              <BarChart3 className="h-5 w-5 text-[#ccf381]" />
+              <h2 className="font-display text-base font-bold text-white">
                 Six-Month Controlled Pilot &amp; Gate Evaluator (Simulated Planning Tool)
               </h2>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500">
-              1,500 pilot vs. 1,500 stratified control accounts (territory/rep cluster randomization to limit contamination; DiD where parallel trends hold). Thresholds below are proposed targets requiring company approval.
+            <p className="mt-0.5 text-xs text-[#a1a1aa]">
+              1,500 pilot vs. 1,500 stratified control accounts (territory/rep cluster randomization; DiD where parallel trends hold). Thresholds below are proposed targets requiring company approval.
             </p>
           </div>
           <button
             type="button"
             onClick={onStartDemoWalkthrough}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-indigo-700"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#ccf381] px-4 py-2 text-xs font-bold text-black transition hover:scale-105"
           >
             <PlayCircle className="h-4 w-4" />
             Launch Guided Demo
@@ -139,15 +139,15 @@ export const PilotGovernanceView: React.FC<PilotGovernanceViewProps> = ({
 
         {/* Simulated Pilot Inputs + Live Gate Decision */}
         <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 lg:col-span-5">
+          <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4 lg:col-span-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-900">
+              <span className="text-xs font-bold text-white">
                 Simulate Observed 6-Month Pilot Metrics
               </span>
               <button
                 type="button"
                 onClick={() => setPilotMetrics(DEFAULT_SIMULATED_PILOT_METRICS)}
-                className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                className="text-[11px] font-semibold text-[#ccf381] hover:underline"
               >
                 Reset
               </button>
@@ -165,8 +165,8 @@ export const PilotGovernanceView: React.FC<PilotGovernanceViewProps> = ({
                 return (
                   <div key={s.key}>
                     <div className="flex justify-between text-[11px]">
-                      <span>{s.label}</span>
-                      <strong className="font-mono">{v}</strong>
+                      <span className="text-[#a1a1aa]">{s.label}</span>
+                      <strong className="font-mono text-[#ccf381]">{v}</strong>
                     </div>
                     <input
                       type="range"
@@ -180,7 +180,7 @@ export const PilotGovernanceView: React.FC<PilotGovernanceViewProps> = ({
                           [s.key]: Number(e.target.value),
                         }))
                       }
-                      className="mt-1 w-full accent-indigo-600"
+                      className="mt-1 w-full accent-[#ccf381]"
                     />
                   </div>
                 );
@@ -188,34 +188,34 @@ export const PilotGovernanceView: React.FC<PilotGovernanceViewProps> = ({
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 lg:col-span-7">
+          <div className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4 lg:col-span-7">
             <div
-              className={`flex items-start justify-between gap-3 rounded-xl border p-3 text-xs ${
+              className={`flex items-start justify-between gap-3 rounded-2xl border p-3.5 text-xs ${
                 pilotEval.decision === 'SCALE'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
+                  ? 'border-[#ccf381]/40 bg-[#ccf381]/10 text-[#ccf381]'
                   : pilotEval.decision === 'ITERATE'
-                    ? 'border-amber-200 bg-amber-50 text-amber-950'
-                    : 'border-rose-200 bg-rose-50 text-rose-950'
+                    ? 'border-[#FF6B35]/40 bg-[#FF6B35]/15 text-orange-200'
+                    : 'border-rose-500/40 bg-rose-500/15 text-rose-300'
               }`}
             >
               <div>
-                <div className="flex items-center gap-1.5 font-extrabold">
+                <div className="flex items-center gap-1.5 font-bold">
                   {pilotEval.decision === 'SCALE' ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <CheckCircle2 className="h-4 w-4 text-[#ccf381]" />
                   ) : pilotEval.decision === 'ITERATE' ? (
-                    <Compass className="h-4 w-4 text-amber-600" />
+                    <Compass className="h-4 w-4 text-[#FF6B35]" />
                   ) : (
-                    <AlertTriangle className="h-4 w-4 text-rose-600" />
+                    <AlertTriangle className="h-4 w-4 text-rose-400" />
                   )}
                   Decision Gate Output: {pilotEval.decision} (Simulated)
                 </div>
-                <p className="mt-1 text-[11px] opacity-90">{pilotEval.summary}</p>
+                <p className="mt-1 text-[11px] text-white/80">{pilotEval.summary}</p>
               </div>
             </div>
 
-            <div className="mt-3 overflow-x-auto">
+            <div className="mt-3 overflow-x-auto rounded-xl border border-[#262626]">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-semibold text-slate-500 uppercase">
+                <thead className="border-b border-[#262626] bg-[#1a1a1a] text-[10px] font-semibold text-[#a1a1aa] uppercase">
                   <tr>
                     <th className="px-2.5 py-2">Pilot Metric</th>
                     <th className="px-2.5 py-2">Proposed Target</th>
@@ -223,26 +223,26 @@ export const PilotGovernanceView: React.FC<PilotGovernanceViewProps> = ({
                     <th className="px-2.5 py-2 text-right">Gate</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#262626]">
                   {pilotEval.gates.map((g) => (
                     <tr key={g.id}>
-                      <td className="px-2.5 py-2 font-medium text-slate-900">
+                      <td className="px-2.5 py-2 font-medium text-white">
                         {g.metric}
                       </td>
-                      <td className="px-2.5 py-2 font-mono text-[11px] text-slate-600">
+                      <td className="px-2.5 py-2 font-mono text-[11px] text-[#a1a1aa]">
                         {g.proposedTarget}
                       </td>
-                      <td className="px-2.5 py-2 text-right font-mono font-bold">
+                      <td className="px-2.5 py-2 text-right font-mono font-bold text-white">
                         {g.observedValue}
                       </td>
                       <td className="px-2.5 py-2 text-right">
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                             g.passed
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-[#ccf381] text-black'
                               : g.criticalFailure
-                                ? 'bg-rose-100 text-rose-800'
-                                : 'bg-amber-100 text-amber-900'
+                                ? 'bg-rose-500 text-white'
+                                : 'bg-[#FF6B35] text-black'
                           }`}
                         >
                           {g.passed ? 'PASS' : g.criticalFailure ? 'FAIL' : 'MISS'}
@@ -257,61 +257,61 @@ export const PilotGovernanceView: React.FC<PilotGovernanceViewProps> = ({
         </div>
       </div>
 
-      {/* Regulatory Fit (DPDP Act 2023) & Cybersecurity Architecture (Phase 11) */}
+      {/* Regulatory Fit & Security Posture */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-6">
+        <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-6">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-bold text-slate-900">
+            <ShieldCheck className="h-4 w-4 text-[#ccf381]" />
+            <h3 className="font-display text-sm font-bold text-white">
               Regulatory Fit: India DPDP Act 2023 &amp; Data Minimization
             </h3>
           </div>
-          <ul className="mt-3 flex flex-col gap-2 text-xs text-slate-700">
-            <li className="rounded-lg bg-slate-50 p-2.5">
-              <strong>Corporate vs. Personal Data Separation:</strong> Account hierarchies, SKU orders, and contracts are B2B corporate records. Where individual sales contact names/emails exist in CRM feeds, DPDP Act 2023 obligations (purpose limitation, data minimization, lawful notice/consent, correction, erasure) apply.
+          <ul className="mt-3 flex flex-col gap-2 text-xs text-white/80">
+            <li className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3">
+              <strong className="text-white">Corporate vs. Personal Data Separation:</strong> Account hierarchies, SKU orders, and contracts are B2B corporate records. Where individual sales contact names/emails exist in CRM feeds, DPDP Act 2023 obligations (purpose limitation, minimization, lawful notice/consent, correction, erasure) apply.
             </li>
-            <li className="rounded-lg bg-slate-50 p-2.5">
-              <strong>No Proprietary PII / GST / PAN in Prototype:</strong> Zero GSTIN, PAN, Aadhaar, or real customer contact details exist in the prototype; all 15 accounts are synthetic.
+            <li className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3">
+              <strong className="text-white">No Proprietary PII / GST / PAN in Prototype:</strong> Zero GSTIN, PAN, Aadhaar, or real customer contact details exist in the prototype; all 15 accounts are synthetic.
             </li>
-            <li className="rounded-lg bg-slate-50 p-2.5">
-              <strong>Human Commercial Accountability:</strong> Decision-support only—no autonomous pricing, discounting, or contracting without explicit salesperson approval.
+            <li className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3">
+              <strong className="text-white">Human Commercial Accountability:</strong> Decision-support only—no autonomous pricing, discounting, or contracting without explicit salesperson approval.
             </li>
           </ul>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-6">
+        <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-6">
           <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-rose-600" />
-            <h3 className="text-sm font-bold text-slate-900">
+            <Lock className="h-4 w-4 text-[#FF6B35]" />
+            <h3 className="font-display text-sm font-bold text-white">
               Security Posture &amp; Honest Client-Side Limitations
             </h3>
           </div>
-          <ul className="mt-3 flex flex-col gap-2 text-xs text-slate-700">
-            <li className="rounded-lg border border-amber-200 bg-amber-50/70 p-2.5">
-              <strong>Client-Side Persona Switcher ≠ Server RBAC:</strong> Switching between Salesperson and Sales Head in this prototype is a demonstration UI control, NOT server-enforced authorization. Production requires OIDC/SSO, JWT claims, and API-level RBAC.
+          <ul className="mt-3 flex flex-col gap-2 text-xs text-white/80">
+            <li className="rounded-2xl border border-[#FF6B35]/30 bg-[#FF6B35]/10 p-3">
+              <strong className="text-[#FF6B35]">Client-Side Persona Switcher ≠ Server RBAC:</strong> Switching between Salesperson and Sales Head in this prototype is a demonstration UI control, NOT server-enforced authorization. Production requires OIDC/SSO, JWT claims, and API-level RBAC.
             </li>
-            <li className="rounded-lg border border-amber-200 bg-amber-50/70 p-2.5">
-              <strong>LocalStorage ≠ Enterprise Immutable Audit Log:</strong> Browser state persists in single-user localStorage for reliable offline demoing; production requires append-only database audit tables, WORM retention, and server-side policy locks.
+            <li className="rounded-2xl border border-[#FF6B35]/30 bg-[#FF6B35]/10 p-3">
+              <strong className="text-[#FF6B35]">LocalStorage ≠ Enterprise Immutable Audit Log:</strong> Browser state persists in single-user localStorage for offline demoing; production requires append-only database audit tables, WORM retention, and server-side policy locks.
             </li>
-            <li className="rounded-lg bg-slate-50 p-2.5">
-              <strong>XSS &amp; Injection Safety:</strong> React JSX escaping + strict TypeScript validation; CSV export escapes double quotes cleanly; zero eval/dangerouslySetInnerHTML or hardcoded secrets.
+            <li className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3">
+              <strong className="text-white">XSS &amp; Injection Safety:</strong> React JSX escaping + strict TypeScript validation; CSV export escapes double quotes cleanly; zero eval/dangerouslySetInnerHTML or committed secrets.
             </li>
           </ul>
         </div>
       </div>
 
-      {/* Risk Register & Implemented vs Simulated Matrix */}
+      {/* Risk Register & Capability Matrix */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-7">
+        <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-7">
           <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-bold text-slate-900">
+            <Shield className="h-4 w-4 text-[#ccf381]" />
+            <h3 className="font-display text-sm font-bold text-white">
               Enterprise Risk Register
             </h3>
           </div>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 text-[11px] font-semibold text-slate-500">
+              <thead className="border-b border-[#262626] text-[11px] font-semibold text-[#a1a1aa]">
                 <tr>
                   <th className="py-2 pr-2">Risk</th>
                   <th className="px-2 py-2">Sev</th>
@@ -320,14 +320,14 @@ export const PilotGovernanceView: React.FC<PilotGovernanceViewProps> = ({
                   <th className="py-2 pl-2">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#262626]">
                 {RISKS.map((r) => (
                   <tr key={r.risk}>
-                    <td className="py-2 pr-2 font-bold text-slate-900">{r.risk}</td>
-                    <td className="px-2 py-2 text-[11px] font-semibold">{r.severity}</td>
-                    <td className="px-2 py-2 text-[11px] text-slate-600">{r.mitigation}</td>
-                    <td className="px-2 py-2 text-[11px]">{r.residual}</td>
-                    <td className="py-2 pl-2 text-[10px] font-mono text-indigo-700">
+                    <td className="py-2.5 pr-2 font-bold text-white">{r.risk}</td>
+                    <td className="px-2 py-2.5 text-[11px] font-semibold text-[#FF6B35]">{r.severity}</td>
+                    <td className="px-2 py-2.5 text-[11px] text-[#a1a1aa]">{r.mitigation}</td>
+                    <td className="px-2 py-2.5 text-[11px] text-white/80">{r.residual}</td>
+                    <td className="py-2.5 pl-2 font-mono text-[10px] text-[#ccf381]">
                       {r.status}
                     </td>
                   </tr>
@@ -337,23 +337,23 @@ export const PilotGovernanceView: React.FC<PilotGovernanceViewProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-5">
-          <h3 className="text-sm font-bold text-slate-900">
+        <div className="rounded-[28px] border border-[#262626] bg-[#121212] p-5 sm:p-6 lg:col-span-5">
+          <h3 className="font-display text-sm font-bold text-white">
             Implemented vs. Simulated Capability Matrix
           </h3>
-          <div className="mt-3 flex flex-col gap-2 text-xs">
+          <div className="mt-3 flex flex-col gap-2.5 text-xs">
             {CAPABILITY_MATRIX.map((c) => (
               <div
                 key={c.capability}
-                className="rounded-lg border border-slate-200 bg-slate-50/70 p-2.5"
+                className="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-slate-900">{c.capability}</span>
-                  <span className="shrink-0 rounded bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-amber-300">
+                  <span className="font-bold text-white">{c.capability}</span>
+                  <span className="shrink-0 rounded-full bg-[#ccf381] px-2.5 py-0.5 text-[10px] font-bold text-black">
                     {c.state}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-600">{c.detail}</p>
+                <p className="mt-1 text-[11px] text-[#a1a1aa]">{c.detail}</p>
               </div>
             ))}
           </div>

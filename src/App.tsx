@@ -85,7 +85,7 @@ export function App() {
   );
   const [persona, setPersona] = useState<PersonaRole>('Salesperson');
   const [segmentFilter, setSegmentFilter] = useState<CustomerSegment | 'ALL'>('ALL');
-  const [activeTab, setActiveTab] = useState<ActiveTab>('cockpit');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('executive');
   const [juryDemoActive, setJuryDemoActive] = useState<boolean>(false);
 
   // Hydrate persisted browser-local demo state if present
@@ -530,7 +530,7 @@ export function App() {
     setAuditEvents(fresh.auditEvents);
     setSegmentFilter('ALL');
     setPersona('Salesperson');
-    setActiveTab('cockpit');
+    setActiveTab('executive');
     const freshApex =
       fresh.opportunities.find(
         (o) => o.accountId === 'ACC-001' && o.recommendedSku === 'ZTNA-GATEWAY-100',
@@ -548,13 +548,13 @@ export function App() {
       (o) => o.accountId === 'ACC-001' && o.recommendedSku === 'ZTNA-GATEWAY-100',
     );
     if (apex) setSelectedOpportunityId(apex.id);
-    showToast('Jury Demo Mode active — follow the 6-step guided strip above.');
+    showToast('Jury Demo Mode active — follow the 5-step guided strip above.');
   };
 
   if (routeView === 'landing') {
     return (
       <LandingPage
-        onLaunchPlatform={() => navigateToApp('cockpit', 'Salesperson')}
+        onLaunchPlatform={() => navigateToApp('executive', 'Salesperson')}
         onStartJuryDemo={handleStartJuryDemo}
         onOpenLabTab={() => navigateToApp('data-lab', 'Salesperson')}
         onOpenPilotTab={() => navigateToApp('pilot', 'Salesperson')}
@@ -563,7 +563,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="bento-canvas-bg min-h-screen text-white">
       <GlobalHeader
         persona={persona}
         onPersonaChange={(role) => {
@@ -587,10 +587,10 @@ export function App() {
 
       {/* Guided Jury Demo Strip (Phase 14) */}
       {juryDemoActive && (
-        <div className="border-b border-amber-300 bg-amber-50/90 px-4 py-2.5 sm:px-6">
+        <div className="border-b border-[#ccf381]/30 bg-[#121212] px-4 py-2.5 sm:px-6">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded bg-slate-900 px-2 py-0.5 font-bold text-amber-300">
+              <span className="rounded-full bg-[#ccf381] px-2.5 py-0.5 font-bold text-black">
                 JURY DEMO PATH
               </span>
               <button
@@ -603,9 +603,9 @@ export function App() {
                   );
                   if (apex) setSelectedOpportunityId(apex.id);
                 }}
-                className="inline-flex items-center gap-1 rounded bg-white px-2 py-1 font-semibold text-slate-800 shadow-2xs hover:bg-amber-100"
+                className="inline-flex items-center gap-1 rounded-full border border-[#262626] bg-[#1a1a1a] px-3 py-1 font-semibold text-white transition hover:border-[#ccf381]"
               >
-                1. Apex Infra 360 <ChevronRight className="h-3 w-3" />
+                1. Apex Infra 360 <ChevronRight className="h-3 w-3 text-[#ccf381]" />
               </button>
               <button
                 type="button"
@@ -614,9 +614,9 @@ export function App() {
                   setPersona('Salesperson');
                   setQuoteDrawerOpen(true);
                 }}
-                className="inline-flex items-center gap-1 rounded bg-white px-2 py-1 font-semibold text-slate-800 shadow-2xs hover:bg-amber-100"
+                className="inline-flex items-center gap-1 rounded-full border border-[#262626] bg-[#1a1a1a] px-3 py-1 font-semibold text-white transition hover:border-[#ccf381]"
               >
-                2. Quote &amp; Invoice Lifecycle <ChevronRight className="h-3 w-3" />
+                2. Quote &amp; Invoice Lifecycle <ChevronRight className="h-3 w-3 text-[#ccf381]" />
               </button>
               <button
                 type="button"
@@ -625,9 +625,9 @@ export function App() {
                   setActiveTab('cockpit');
                   setPersona('Sales Head');
                 }}
-                className="inline-flex items-center gap-1 rounded bg-white px-2 py-1 font-semibold text-slate-800 shadow-2xs hover:bg-amber-100"
+                className="inline-flex items-center gap-1 rounded-full border border-[#262626] bg-[#1a1a1a] px-3 py-1 font-semibold text-white transition hover:border-[#ccf381]"
               >
-                3. Sales Head 48h Breach <ChevronRight className="h-3 w-3" />
+                3. Sales Head 48h Breach <ChevronRight className="h-3 w-3 text-[#ccf381]" />
               </button>
               <button
                 type="button"
@@ -635,9 +635,9 @@ export function App() {
                   setQuoteDrawerOpen(false);
                   setActiveTab('data-lab');
                 }}
-                className="inline-flex items-center gap-1 rounded bg-white px-2 py-1 font-semibold text-slate-800 shadow-2xs hover:bg-amber-100"
+                className="inline-flex items-center gap-1 rounded-full border border-[#262626] bg-[#1a1a1a] px-3 py-1 font-semibold text-white transition hover:border-[#ccf381]"
               >
-                4. Rejection Lab &amp; 12k Benchmarks <ChevronRight className="h-3 w-3" />
+                4. Rejection Lab &amp; 12k Benchmarks <ChevronRight className="h-3 w-3 text-[#ccf381]" />
               </button>
               <button
                 type="button"
@@ -645,9 +645,9 @@ export function App() {
                   setQuoteDrawerOpen(false);
                   setActiveTab('pilot');
                 }}
-                className="inline-flex items-center gap-1 rounded bg-white px-2 py-1 font-semibold text-slate-800 shadow-2xs hover:bg-amber-100"
+                className="inline-flex items-center gap-1 rounded-full border border-[#262626] bg-[#1a1a1a] px-3 py-1 font-semibold text-white transition hover:border-[#ccf381]"
               >
-                5. Pilot Gates &amp; DPDP <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                5. Pilot Gates &amp; DPDP <CheckCircle2 className="h-3 w-3 text-[#ccf381]" />
               </button>
             </div>
 
@@ -655,7 +655,7 @@ export function App() {
               type="button"
               onClick={() => setJuryDemoActive(false)}
               aria-label="Hide jury demo strip"
-              className="rounded p-1 text-amber-900 hover:bg-amber-200/70"
+              className="rounded-full p-1 text-[#a1a1aa] hover:bg-[#262626] hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -665,7 +665,7 @@ export function App() {
 
       {/* Toast notification */}
       {toastMessage && (
-        <div className="fixed bottom-4 left-4 z-50 max-w-md rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 text-xs font-medium text-amber-200 shadow-lg sm:left-auto sm:right-4">
+        <div className="fixed bottom-4 left-4 z-50 max-w-md rounded-2xl border border-[#ccf381]/40 bg-[#121212] px-4 py-3 text-xs font-medium text-[#ccf381] shadow-2xl sm:left-auto sm:right-4">
           {toastMessage}
         </div>
       )}
