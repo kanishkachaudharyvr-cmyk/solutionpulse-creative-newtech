@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Clock,
   Filter,
+  Layers,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ interface RepQueueProps {
   selectedOpportunityId: string;
   onSelectOpportunity: (id: string) => void;
   onAcceptOpportunity: (id: string) => void;
+  onPromoteDeferred?: (id: string) => void;
   accounts: Account[];
   catalog: ProductSku[];
   blueprints: SolutionBlueprint[];
@@ -32,35 +34,21 @@ interface RepQueueProps {
 }
 
 const STATUS_BADGE: Record<Opportunity['status'], { label: string; cls: string }> = {
-  OPEN: { label: 'Open', cls: 'bg-sky-100 text-sky-800 border-sky-200' },
-  ACCEPTED: {
-    label: 'Accepted',
-    cls: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-  },
-  QUOTED: {
-    label: 'Quoted',
-    cls: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-  },
-  ESCALATED: {
-    label: 'Escalated',
-    cls: 'bg-rose-100 text-rose-800 border-rose-200',
-  },
-  REASSIGNED: {
-    label: 'Reassigned (SLA)',
-    cls: 'bg-amber-100 text-amber-900 border-amber-300',
-  },
-  BLOCKED_GUARDRAIL: {
-    label: 'Blocked (Guardrail)',
-    cls: 'bg-rose-100 text-rose-800 border-rose-200',
-  },
-  SUPPRESSED_DUPLICATE: {
-    label: 'Suppressed Dup',
-    cls: 'bg-slate-200 text-slate-700 border-slate-300',
-  },
-  INSUFFICIENT_DATA: {
-    label: 'Insufficient Data',
-    cls: 'bg-violet-100 text-violet-800 border-violet-200',
-  },
+  DETECTED: { label: 'Detected', cls: 'bg-sky-100 text-sky-800 border-sky-200' },
+  ASSIGNED: { label: 'Assigned', cls: 'bg-sky-100 text-sky-800 border-sky-200' },
+  ACCEPTED: { label: 'Accepted', cls: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+  QUOTED: { label: 'Quoted', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+  NEGOTIATION: { label: 'Negotiation', cls: 'bg-teal-100 text-teal-800 border-teal-200' },
+  WON: { label: 'Closed WON', cls: 'bg-emerald-200 text-emerald-950 border-emerald-300' },
+  LOST: { label: 'Closed LOST', cls: 'bg-slate-200 text-slate-700 border-slate-300' },
+  EXPIRED: { label: 'Expired', cls: 'bg-slate-200 text-slate-600 border-slate-300' },
+  DISMISSED: { label: 'Dismissed', cls: 'bg-slate-200 text-slate-600 border-slate-300' },
+  ESCALATED: { label: 'Escalated', cls: 'bg-rose-100 text-rose-800 border-rose-200' },
+  REASSIGNED: { label: 'Reassigned (SLA)', cls: 'bg-amber-100 text-amber-900 border-amber-300' },
+  BLOCKED_GUARDRAIL: { label: 'Blocked (Guardrail)', cls: 'bg-rose-100 text-rose-800 border-rose-200' },
+  SUPPRESSED_DUPLICATE: { label: 'Suppressed Dup', cls: 'bg-slate-200 text-slate-700 border-slate-300' },
+  INSUFFICIENT_DATA: { label: 'Insufficient Data', cls: 'bg-violet-100 text-violet-800 border-violet-200' },
+  DEFERRED_CAPACITY: { label: 'Deferred Backlog', cls: 'bg-amber-50 text-amber-900 border-amber-300' },
 };
 
 export const RepQueue: React.FC<RepQueueProps> = ({
@@ -69,13 +57,16 @@ export const RepQueue: React.FC<RepQueueProps> = ({
   selectedOpportunityId,
   onSelectOpportunity,
   onAcceptOpportunity,
+  onPromoteDeferred,
   accounts,
   catalog,
   blueprints,
   reps,
   policy,
 }) => {
-  const [selectedRepFilter, setSelectedRepFilter] = useState<string>('ALL');
+  // Default to logged-in rep Aarav Mehta (REP-01) so Apex Infra Systems is immediately visible in Top 5
+  const [selectedRepFilter, setSelectedRepFilter] = useState<string>('REP-01');
+  const [showDeferred, setShowDeferred] = useState<boolean>(false);
   const [showExceptions, setShowExceptions] = useState<boolean>(false);
 
   const accountMap = new Map(accounts.map((a) => [a.id, a]));
@@ -87,21 +78,27 @@ export const RepQueue: React.FC<RepQueueProps> = ({
     selectedRepFilter === 'ALL' ? true : o.leadOwnerId === selectedRepFilter,
   );
 
-  // Actionable queue excludes guardrail-blocked / insufficient-data items and caps at max 5!
-  const actionableCandidates = repFiltered.filter(
+  // Active attention-budget queue excludes blocked, insufficient, suppressed, and deferred items
+  const activeQueueCandidates = repFiltered.filter(
     (o) =>
       o.status !== 'BLOCKED_GUARDRAIL' &&
       o.status !== 'INSUFFICIENT_DATA' &&
-      o.status !== 'SUPPRESSED_DUPLICATE',
+      o.status !== 'SUPPRESSED_DUPLICATE' &&
+      o.status !== 'DEFERRED_CAPACITY',
   );
-  const topFiveQueue = actionableCandidates.slice(0, policy.maxQueueItemsPerRep);
+  const topFiveQueue = activeQueueCandidates.slice(0, policy.maxQueueItemsPerRep);
+  const deferredItems = repFiltered.filter(
+    (o) => o.status === 'DEFERRED_CAPACITY',
+  );
 
   const exceptionItems = [
     ...repFiltered.filter(
       (o) =>
         o.status === 'BLOCKED_GUARDRAIL' || o.status === 'INSUFFICIENT_DATA',
     ),
-    ...suppressedDuplicates,
+    ...suppressedDuplicates.filter((o) =>
+      selectedRepFilter === 'ALL' ? true : o.leadOwnerId === selectedRepFilter,
+    ),
   ];
 
   return (
@@ -116,7 +113,7 @@ export const RepQueue: React.FC<RepQueueProps> = ({
               </h2>
             </div>
             <p className="mt-0.5 text-[11px] text-slate-500">
-              Capped at {policy.maxQueueItemsPerRep} active items to prevent alert fatigue
+              Capped at {policy.maxQueueItemsPerRep} active items · Overflow held in Deferred Backlog
             </p>
           </div>
           <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
@@ -133,7 +130,6 @@ export const RepQueue: React.FC<RepQueueProps> = ({
             onChange={(e) => setSelectedRepFilter(e.target.value)}
             className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none"
           >
-            <option value="ALL">All Lead Reps (Top {policy.maxQueueItemsPerRep})</option>
             {reps
               .filter((r) => !r.isSpecialist)
               .map((rep) => (
@@ -141,6 +137,7 @@ export const RepQueue: React.FC<RepQueueProps> = ({
                   {rep.name} ({rep.region})
                 </option>
               ))}
+            <option value="ALL">All Lead Reps (Top {policy.maxQueueItemsPerRep})</option>
           </select>
         </div>
 
@@ -148,7 +145,7 @@ export const RepQueue: React.FC<RepQueueProps> = ({
         <div className="mt-3 flex flex-col gap-2.5">
           {topFiveQueue.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
-              No actionable opportunities match this filter.
+              No active opportunities match this filter.
             </div>
           ) : (
             topFiveQueue.map((opp) => {
@@ -163,6 +160,8 @@ export const RepQueue: React.FC<RepQueueProps> = ({
                 opp.slaLimitHours - opp.slaElapsedHours,
               );
               const badge = STATUS_BADGE[opp.status];
+              const isAcceptable =
+                opp.status === 'ASSIGNED' || opp.status === 'DETECTED';
 
               return (
                 <div
@@ -230,7 +229,7 @@ export const RepQueue: React.FC<RepQueueProps> = ({
                       </span>
                     </div>
 
-                    {opp.status === 'OPEN' ? (
+                    {isAcceptable ? (
                       <button
                         type="button"
                         onClick={(e) => {
@@ -254,11 +253,77 @@ export const RepQueue: React.FC<RepQueueProps> = ({
             })
           )}
         </div>
+      </div>
 
-        {/* Overflow indicator if more than 5 eligible */}
-        {actionableCandidates.length > policy.maxQueueItemsPerRep && (
-          <div className="mt-2.5 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] text-slate-500">
-            +{actionableCandidates.length - policy.maxQueueItemsPerRep} additional lower-scored opportunities held in backlog until queue slots clear.
+      {/* Deferred Capacity Backlog (Prevents silent loss of overflow items!) */}
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setShowDeferred((v) => !v)}
+          className="flex w-full items-center justify-between text-left"
+        >
+          <div className="flex items-center gap-2">
+            <Layers className="h-4 w-4 text-indigo-600" />
+            <div>
+              <div className="text-xs font-bold text-slate-900">
+                Deferred Capacity Backlog ({deferredItems.length})
+              </div>
+              <div className="text-[11px] text-slate-500">
+                Held safely beyond 5-item cap · Queue aging tracked
+              </div>
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-indigo-600">
+            {showDeferred ? 'Hide' : 'Inspect'}
+          </span>
+        </button>
+
+        {showDeferred && (
+          <div className="mt-3 flex flex-col gap-2">
+            {deferredItems.length === 0 ? (
+              <div className="text-[11px] text-slate-500">
+                No overflow opportunities deferred for this rep filter.
+              </div>
+            ) : (
+              deferredItems.map((opp) => {
+                const acc = accountMap.get(opp.accountId);
+                return (
+                  <div
+                    key={opp.id}
+                    onClick={() => onSelectOpportunity(opp.id)}
+                    className={`cursor-pointer rounded-lg border p-2.5 text-xs ${
+                      opp.id === selectedOpportunityId
+                        ? 'border-indigo-400 bg-indigo-50/40'
+                        : 'border-slate-200 bg-slate-50/60 hover:bg-slate-50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-800">
+                        {acc?.name} · {opp.recommendedSku}
+                      </span>
+                      <span className="font-mono text-[11px] font-bold text-slate-700">
+                        {opp.score}/100
+                      </span>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500">
+                      <span>Aged {opp.queueAgeHours}h in backlog</span>
+                      {onPromoteDeferred && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onPromoteDeferred(opp.id);
+                          }}
+                          className="font-semibold text-indigo-600 hover:underline"
+                        >
+                          Promote →
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         )}
       </div>
@@ -322,7 +387,8 @@ export const RepQueue: React.FC<RepQueueProps> = ({
                     {opp.suppressedReason ??
                       (opp.status === 'INSUFFICIENT_DATA'
                         ? `Peer cohort size (${opp.peerEvidence.cohortSize}) < min support (${policy.minCohortSupport}) — withheld from scoring queue.`
-                        : opp.guardrails.find((g) => !g.passed)?.detail)}
+                        : opp.rejectionDetails[0] ??
+                          opp.guardrails.find((g) => !g.passed)?.detail)}
                   </div>
                 </div>
               );
@@ -341,7 +407,7 @@ export const RepQueue: React.FC<RepQueueProps> = ({
           Missing or unverified ERP fields (e.g.{' '}
           <span className="font-semibold">Deccan Precision</span> legacy firewall serial)
           are marked <code className="rounded bg-violet-100 px-1">UNKNOWN_DATA</code>{' '}
-          and excluded from automated gap pitching.
+          until manually verified.
         </p>
       </div>
     </aside>

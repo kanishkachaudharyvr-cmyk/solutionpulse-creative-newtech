@@ -1,8 +1,10 @@
 import React from 'react';
 import {
   CheckCircle2,
+  Download,
   FileCheck2,
   Lock,
+  Printer,
   ShieldCheck,
   X,
 } from 'lucide-react';
@@ -50,6 +52,47 @@ export const QuoteDrawer: React.FC<QuoteDrawerProps> = ({
   const leadOwner = repMap.get(opportunity.leadOwnerId);
   const collaborator = repMap.get(opportunity.collaboratorId);
 
+  const handleDownloadCsv = () => {
+    const header = [
+      'OpportunityID',
+      'Account',
+      'Blueprint',
+      'SKU',
+      'ProductName',
+      'Division',
+      'BillingCycle',
+      'Qty',
+      'UnitPriceINR',
+      'MarginPct',
+    ];
+    const rows = quote.lines.map((l) => [
+      opportunity.id,
+      `"${account.name.replace(/"/g, '""')}"`,
+      blueprint?.id ?? opportunity.blueprintId,
+      l.sku,
+      `"${l.name.replace(/"/g, '""')}"`,
+      `"${l.division}"`,
+      l.billingCycle,
+      String(l.qty),
+      String(l.lineRevenueInr),
+      l.marginPct.toFixed(1),
+    ]);
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${opportunity.id}_${account.id}_DraftBOM.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const canQuoteNow =
+    opportunity.status === 'ACCEPTED' ||
+    opportunity.status === 'ASSIGNED' ||
+    opportunity.status === 'DETECTED' ||
+    opportunity.status === 'REASSIGNED';
+
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-[1px]"
@@ -71,14 +114,34 @@ export const QuoteDrawer: React.FC<QuoteDrawerProps> = ({
               {account.name} · {blueprint?.id} ({opportunity.id})
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close quote drawer"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleDownloadCsv}
+              title="Download Draft BOM as CSV"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              <Download className="h-3.5 w-3.5" />
+              CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              title="Print / Save Draft Quote"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close quote drawer"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Drawer Body */}
@@ -237,7 +300,7 @@ export const QuoteDrawer: React.FC<QuoteDrawerProps> = ({
               </div>
               <p className="mt-0.5 text-[11px] opacity-85">
                 {quote.passesMarginGuardrail
-                  ? 'Human approval required: salesperson remains responsible for final commercial sign-off.'
+                  ? 'Human approval required: generating a draft quote records Quoted Value (not Realized Revenue).'
                   : 'Attach higher-margin services/annuities or obtain Sales Head exception approval before quoting.'}
               </p>
             </div>
@@ -282,18 +345,20 @@ export const QuoteDrawer: React.FC<QuoteDrawerProps> = ({
             Close
           </button>
 
-          {opportunity.status === 'QUOTED' ? (
+          {opportunity.status === 'QUOTED' ||
+          opportunity.status === 'NEGOTIATION' ||
+          opportunity.status === 'WON' ? (
             <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 px-4 py-2 text-xs font-bold text-emerald-900">
               <CheckCircle2 className="h-4 w-4 text-emerald-700" />
-              Draft Quote Generated (Status: QUOTED)
+              Draft Quote Generated (Status: {opportunity.status})
             </div>
           ) : (
             <button
               type="button"
-              disabled={!quote.passesMarginGuardrail}
+              disabled={!quote.passesMarginGuardrail || !canQuoteNow}
               onClick={() => onGenerateQuote(opportunity.id)}
               className={`rounded-lg px-5 py-2 text-xs font-bold transition ${
-                quote.passesMarginGuardrail
+                quote.passesMarginGuardrail && canQuoteNow
                   ? 'bg-indigo-600 text-white hover:bg-indigo-700'
                   : 'cursor-not-allowed bg-slate-200 text-slate-500'
               }`}

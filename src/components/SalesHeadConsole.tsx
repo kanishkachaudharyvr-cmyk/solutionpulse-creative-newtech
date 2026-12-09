@@ -238,6 +238,29 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                 Proposed default 70/30 assumption; requires company approval before production.
               </p>
             </div>
+
+            <div>
+              <div className="flex justify-between text-xs">
+                <label htmlFor="sla-limit-range" className="font-semibold text-slate-800">
+                  SLA Escalation Policy Window
+                </label>
+                <span className="font-mono font-bold text-slate-900">
+                  {policy.slaHoursLimit} hours
+                </span>
+              </div>
+              <input
+                id="sla-limit-range"
+                type="range"
+                min={24}
+                max={72}
+                step={12}
+                value={policy.slaHoursLimit}
+                onChange={(e) =>
+                  onUpdatePolicy({ slaHoursLimit: Number(e.target.value) })
+                }
+                className="mt-1.5 w-full accent-amber-600"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -322,7 +345,8 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                   .filter(
                     (o) =>
                       o.status !== 'BLOCKED_GUARDRAIL' &&
-                      o.status !== 'INSUFFICIENT_DATA',
+                      o.status !== 'INSUFFICIENT_DATA' &&
+                      o.status !== 'DEFERRED_CAPACITY',
                   )
                   .map((opp) => {
                     const acc = accountMap.get(opp.accountId);
@@ -393,10 +417,18 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                               <ArrowRightLeft className="h-3.5 w-3.5" />
                               Reassigned
                             </span>
-                          ) : opp.status === 'QUOTED' ? (
+                          ) : opp.status === 'QUOTED' ||
+                            opp.status === 'NEGOTIATION' ||
+                            opp.status === 'WON' ? (
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                               <CheckCircle2 className="h-3.5 w-3.5" />
-                              Complete
+                              {opp.status}
+                            </span>
+                          ) : opp.status === 'LOST' ||
+                            opp.status === 'DISMISSED' ||
+                            opp.status === 'EXPIRED' ? (
+                            <span className="text-[11px] text-slate-500">
+                              Closed ({opp.status})
                             </span>
                           ) : (
                             <button
@@ -405,7 +437,7 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
                               className="inline-flex items-center gap-1 rounded-md border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-800 transition hover:bg-rose-100"
                             >
                               <AlertOctagon className="h-3 w-3" />
-                              Simulate 48h Breach
+                              Simulate {policy.slaHoursLimit}h Breach
                             </button>
                           )}
                         </td>
@@ -423,9 +455,14 @@ export const SalesHeadConsole: React.FC<SalesHeadConsoleProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ClipboardList className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-sm font-bold text-slate-900">
-              Immutable Governance Audit Log ({filteredEvents.length} Events)
-            </h2>
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Session Governance Event Log ({filteredEvents.length} Events)
+              </h2>
+              <p className="text-[10px] text-slate-500">
+                Client-side demo ledger (localStorage); production requires server-enforced append-only audit storage.
+              </p>
+            </div>
           </div>
           <select
             aria-label="Filter audit log by event type"
