@@ -14,13 +14,55 @@ export type ProductDivision =
 
 export type PersonaRole = 'Salesperson' | 'Sales Head';
 
-export type ActiveTab = 'cockpit' | 'data-lab' | 'pilot';
+export type ActiveTab =
+  | 'executive'
+  | 'cockpit'
+  | 'data-lab'
+  | 'pilot';
 
 export type DataQualityFlag =
   | 'VALID'
   | 'UNKNOWN_FIELD'
   | 'UNVERIFIED_EXTERNAL'
-  | 'AMBIGUOUS_MATCH';
+  | 'AMBIGUOUS_MATCH'
+  | 'CONFLICTING_RECORD'
+  | 'DUPLICATE_ORDER';
+
+export type CustomerInteractionType =
+  | 'MEETING'
+  | 'ENQUIRY'
+  | 'PREVIOUS_QUOTE'
+  | 'REJECTED_OFFER'
+  | 'OBJECTION'
+  | 'PRODUCT_DEMO'
+  | 'SUPPORT_TICKET'
+  | 'RENEWAL_DISCUSSION'
+  | 'STATED_REQUIREMENT';
+
+export interface CustomerInteraction {
+  id: string;
+  accountId: string;
+  date: string;
+  type: CustomerInteractionType;
+  division: ProductDivision;
+  relatedBlueprintId?: string;
+  relatedSku?: string;
+  sentiment: 'POSITIVE' | 'NEUTRAL' | 'NEGATIVE';
+  summary: string;
+  signalImpact: 'BOOST' | 'OBJECTION_HOLD' | 'INFO';
+  actor: string;
+}
+
+export interface HistoricalCohortRecord {
+  recordId: string;
+  segment: CustomerSegment;
+  industry: string;
+  anchorSkus: string[];
+  attachedSkus: string[];
+  observationWindow: string;
+  recordedAt: string;
+  sourceSystem: string;
+}
 
 export interface Account {
   id: string;
@@ -31,6 +73,8 @@ export interface Account {
   industry: string;
   region: string;
   annualSpendInr: number;
+  estimatedItBudgetInr?: number;
+  estimatedItBudgetSource?: string;
   assignedRepId: string;
   dataCompletenessPct: number;
   unknownFields: Array<{
@@ -38,13 +82,16 @@ export interface Account {
     blueprintId: string;
     slotId: string;
     reason: string;
+    verified?: boolean;
   }>;
   lineageSource: string;
   lastOrderDate: string;
+  dataUpdatedAt: string;
 }
 
 export interface ProductSku {
   sku: string;
+  canonicalSku?: string;
   name: string;
   category: string;
   division: ProductDivision;
@@ -53,9 +100,14 @@ export interface ProductSku {
   marginPct: number;
   isRecurring: boolean;
   billingCycle: 'ONE_TIME' | 'ANNUAL';
+  inStock: boolean;
   compatibilityTags: string[];
   requiresTags?: string[];
+  requiresSkus?: string[];
   incompatibleTags?: string[];
+  complementsSkus?: string[];
+  substitutesSkus?: string[];
+  enablesServiceSkus?: string[];
   allowedSegments: CustomerSegment[];
 }
 
@@ -66,6 +118,7 @@ export interface OrderLine {
   qty: number;
   date: string;
   netValueInr: number;
+  currency?: 'INR' | 'USD';
   division: ProductDivision;
   qualityFlag: DataQualityFlag;
   sourceSystem: string;
@@ -110,22 +163,49 @@ export interface SalesRep {
   backupRepId?: string;
 }
 
+export type RejectionReasonCode =
+  | 'COMPATIBILITY_MISMATCH'
+  | 'PREREQUISITE_MISSING'
+  | 'PRODUCT_CONFLICT'
+  | 'SEGMENT_RESTRICTED'
+  | 'ACTIVE_CONTRACT_EXISTS'
+  | 'ALREADY_INSTALLED'
+  | 'BELOW_MARGIN_FLOOR'
+  | 'OUT_OF_STOCK'
+  | 'INSUFFICIENT_COHORT_SUPPORT'
+  | 'UNKNOWN_DATA_PROTECTED'
+  | 'DUPLICATE_COMMERCIAL_OPPORTUNITY'
+  | 'REP_CAPACITY_EXCEEDED'
+  | 'STALE_OR_CONFLICTING_DATA'
+  | 'CUSTOMER_OBJECTION_HOLD';
+
 export interface GuardrailCheck {
   id: string;
   label: string;
   passed: boolean;
   detail: string;
   hardBlock: boolean;
+  rejectionCode?: RejectionReasonCode;
+}
+
+export interface ScoreWeights {
+  blueprintGap: number; // default max 25
+  peerCohortAttach: number; // default max 25
+  purchaseRecency: number; // default max 15
+  renewalProximity: number; // default max 15
+  segmentRelevance: number; // default max 10
+  marginSuitability: number; // default max 10
 }
 
 export interface ScoreBreakdown {
-  blueprintGap: number; // max 25
-  peerCohortAttach: number; // max 25
-  purchaseRecency: number; // max 15
-  renewalProximity: number; // max 15
-  segmentRelevance: number; // max 10
-  marginSuitability: number; // max 10
-  total: number; // 0-100
+  blueprintGap: number;
+  peerCohortAttach: number;
+  purchaseRecency: number;
+  renewalProximity: number;
+  segmentRelevance: number;
+  marginSuitability: number;
+  interactionSignal?: number;
+  total: number;
 }
 
 export type ReasonCode =
@@ -135,31 +215,57 @@ export type ReasonCode =
   | 'RECENT_HARDWARE_BUY'
   | 'ANNUITY_ATTACH'
   | 'MARGIN_OPTIMAL'
-  | 'INSUFFICIENT_COHORT';
+  | 'INTERACTION_SIGNAL'
+  | 'INSUFFICIENT_COHORT'
+  | 'CROSS_BLUEPRINT_SUPPORT';
 
 export type OpportunityStatus =
-  | 'OPEN'
+  | 'DETECTED'
+  | 'ASSIGNED'
   | 'ACCEPTED'
   | 'QUOTED'
+  | 'NEGOTIATION'
+  | 'WON'
+  | 'LOST'
+  | 'EXPIRED'
+  | 'DISMISSED'
   | 'ESCALATED'
   | 'REASSIGNED'
   | 'BLOCKED_GUARDRAIL'
   | 'SUPPRESSED_DUPLICATE'
-  | 'INSUFFICIENT_DATA';
+  | 'INSUFFICIENT_DATA'
+  | 'DEFERRED_CAPACITY';
 
 export interface PeerEvidence {
   cohortSize: number;
   attachCount: number;
-  attachRatePct: number;
+  attachRatePct: number; // Bayesian-smoothed rate (%)
+  rawAttachRatePct: number; // Unsmoothed observed k/n (%)
+  priorAlpha: number;
+  priorBeta: number;
+  evidenceStrength: 'STRONG' | 'MODERATE' | 'WEAK' | 'INSUFFICIENT';
   evidenceWindow: string;
   cohortLabel: string;
+  sourceRecordIds: string[];
+}
+
+export interface InvoiceSettlement {
+  invoiceId: string;
+  opportunityId: string;
+  accountId: string;
+  issuedAt: string;
+  oneTimeRealizedInr: number;
+  arrRealizedInr: number;
+  realizedGrossMarginPct: number;
 }
 
 export interface Opportunity {
   id: string;
+  canonicalKey: string; // Cross-blueprint commercial key: accountId::recommendedSku::window
   dedupKey: string;
   accountId: string;
   blueprintId: string;
+  supportingBlueprintIds: string[];
   primaryGapSlotId: string;
   recommendedSku: string;
   eligibleAddOnSkus: string[];
@@ -168,10 +274,14 @@ export interface Opportunity {
   score: number;
   scoreBreakdown: ScoreBreakdown;
   reasonCodes: ReasonCode[];
+  rejectionReasonCodes: RejectionReasonCode[];
+  rejectionDetails: string[];
   confidence: 'HIGH' | 'MEDIUM' | 'LOW' | 'INSUFFICIENT_DATA';
   peerEvidence: PeerEvidence;
   guardrails: GuardrailCheck[];
   guardrailPassed: boolean;
+  dataFreshnessDays: number;
+  dataQualityScore: number;
   leadOwnerId: string;
   collaboratorId: string;
   backupOwnerId: string;
@@ -179,21 +289,45 @@ export interface Opportunity {
   slaElapsedHours: number;
   slaLimitHours: number;
   slaBreached: boolean;
+  queueAgeHours: number;
   createdAt: string;
+  assignedAt?: string;
+  acceptedAt?: string;
+  quotedAt?: string;
+  negotiationAt?: string;
+  closedAt?: string;
   updatedAt: string;
+  forecastOneTimeInr: number;
+  forecastArrInr: number;
+  quotedOneTimeInr?: number;
+  quotedArrInr?: number;
+  realizedOneTimeInr: number;
+  realizedArrInr: number;
+  realizedGrossMarginPct?: number;
+  invoiceRef?: string;
+  lossReason?: string;
+  outcomeNotes?: string;
   suppressedReason?: string;
 }
 
 export type AuditEventType =
   | 'OPPORTUNITY_CREATED'
   | 'DUPLICATE_SUPPRESSED'
+  | 'ASSIGNED'
   | 'ACCEPTED'
   | 'QUOTE_GENERATED'
+  | 'NEGOTIATION_STARTED'
+  | 'OUTCOME_WON'
+  | 'OUTCOME_LOST'
+  | 'EXPIRED_OR_DISMISSED'
+  | 'INVOICE_REALIZED'
   | 'SLA_BREACH_SIMULATED'
   | 'REASSIGNED'
   | 'GUARDRAIL_BLOCKED'
+  | 'CAPACITY_DEFERRED'
   | 'POLICY_UPDATED'
-  | 'ADDON_TOGGLED';
+  | 'ADDON_TOGGLED'
+  | 'DATA_VERIFIED';
 
 export interface AuditEvent {
   id: string;
@@ -214,6 +348,10 @@ export interface PolicyConfig {
   slaHoursLimit: number;
   maxQueueItemsPerRep: number;
   minCohortSupport: number;
+  maxDataStalenessDays: number;
+  priorAlpha: number;
+  priorBeta: number;
+  weights: ScoreWeights;
 }
 
 export interface QuoteLineItem {
@@ -263,4 +401,51 @@ export interface BlueprintCompleteness {
   requiredCount: number;
   unknownCount: number;
   completenessPct: number;
+}
+
+export type GraphRelationType =
+  | 'REQUIRES'
+  | 'COMPLEMENTS'
+  | 'CONFLICTS_WITH'
+  | 'SUBSTITUTES'
+  | 'BELONGS_TO_SOLUTION'
+  | 'ENABLES_SERVICE'
+  | 'OWNS'
+  | 'SUBSCRIBES_TO'
+  | 'RENEWAL_DUE';
+
+export interface SolutionGraphNode {
+  id: string;
+  kind: 'ACCOUNT' | 'PRODUCT' | 'SERVICE' | 'BLUEPRINT';
+  label: string;
+  sublabel: string;
+  division?: ProductDivision;
+  status?: 'OWNED' | 'GAP' | 'ACTIVE_CONTRACT' | 'EXPIRING' | 'UNKNOWN';
+}
+
+export interface SolutionGraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  relation: GraphRelationType;
+  weight?: number;
+}
+
+export interface DataValidationReport {
+  validOrdersCount: number;
+  rejectedOrFlaggedOrdersCount: number;
+  duplicateOrdersResolvedCount: number;
+  conflictingRecordsCount: number;
+  staleAccountsCount: number;
+  unknownFieldsCount: number;
+  normalizedSkusCount: number;
+  currencyConvertedCount: number;
+  issues: Array<{
+    recordId: string;
+    accountId: string;
+    severity: 'ERROR' | 'WARNING' | 'INFO';
+    code: string;
+    message: string;
+  }>;
+  overallQualityScore: number;
 }

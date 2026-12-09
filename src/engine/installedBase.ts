@@ -7,12 +7,14 @@ import {
   ProductSku,
   SolutionBlueprint,
 } from '../types/domain';
+import { normalizeSku } from './validation';
 
 export interface AccountInstalledSummary {
   validInstalledSkus: Set<string>;
   activeContractSkus: Set<string>;
   expiringContractSkus: Set<string>;
-  unknownSlotMap: Map<string, { reason: string; source: string }>;
+  conflictingSkus: Set<string>;
+  unknownSlotMap: Map<string, { reason: string; source: string; field: string }>;
   installedCompatibilityTags: Set<string>;
   validOrders: OrderLine[];
   flaggedOrders: OrderLine[];
@@ -20,7 +22,7 @@ export interface AccountInstalledSummary {
 
 /**
  * Derives an account's installed base strictly from VALID order lines and contracts.
- * Unknown/unverified fields are isolated so they are never silently treated as missing products.
+ * Unknown/conflicting/unverified fields are isolated so they are never silently treated as missing products.
  */
 export function computeInstalledBase(
   account: Account,
@@ -28,9 +30,16 @@ export function computeInstalledBase(
   contracts: ContractAnnuity[],
   catalog: ProductSku[],
 ): AccountInstalledSummary {
-  const accountOrders = orderLines.filter((o) => o.accountId === account.id);
+  const accountOrders = orderLines
+    .filter((o) => o.accountId === account.id)
+    .map((o) => ({ ...o, sku: normalizeSku(o.sku).sku }));
   const validOrders = accountOrders.filter((o) => o.qualityFlag === 'VALID');
   const flaggedOrders = accountOrders.filter((o) => o.qualityFlag !== 'VALID');
+  const conflictingSkus = new Set<string>(
+    accountOrders
+      .filter((o) => o.qualityFlag === 'CONFLICTING_RECORD')
+      .map((o) => o.sku),
+  );
 
   const validInstalledSkus = new Set<string>(validOrders.map((o) => o.sku));
   const activeContractSkus = new Set<string>();
@@ -47,11 +56,13 @@ export function computeInstalledBase(
     }
   }
 
-  const unknownSlotMap = new Map<string, { reason: string; source: string }>();
+  const unknownSlotMap = new Map<string, { reason: string; source: string; field: string }>();
   for (const uf of account.unknownFields) {
+    if (uf.verified) continue;
     unknownSlotMap.set(`${uf.blueprintId}::${uf.slotId}`, {
       reason: uf.reason,
       source: account.lineageSource,
+      field: uf.field,
     });
   }
 
@@ -70,6 +81,7 @@ export function computeInstalledBase(
     validInstalledSkus,
     activeContractSkus,
     expiringContractSkus,
+    conflictingSkus,
     unknownSlotMap,
     installedCompatibilityTags,
     validOrders,
